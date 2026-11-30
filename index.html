@@ -152,6 +152,29 @@
             background: linear-gradient(135deg, rgba(254, 243, 199, 0.85) 0%, rgba(255, 255, 255, 0.98) 70%);
         }
 
+        /* 3. تنبيه اقتراب موعد الانتهاء / التسليم للمشاريع المرسية (Highlight Deadline Warning) */
+        @keyframes pulseDeadlineDue {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.65), 0 0 18px rgba(234, 88, 12, 0.35), inset 0 0 14px rgba(249, 115, 22, 0.18);
+                border-color: #f97316;
+            }
+            50% {
+                box-shadow: 0 0 0 9px rgba(249, 115, 22, 0), 0 0 26px rgba(239, 68, 68, 0.55), inset 0 0 22px rgba(249, 115, 22, 0.32);
+                border-color: #ef4444;
+            }
+        }
+        .highlight-deadline-due {
+            animation: pulseDeadlineDue 1.7s infinite ease-in-out !important;
+            border-width: 2.5px !important;
+            position: relative;
+        }
+        .dark .highlight-deadline-due {
+            background: linear-gradient(135deg, rgba(154, 52, 18, 0.38) 0%, rgba(6, 78, 59, 0.25) 45%, rgba(15, 23, 42, 0.95) 85%) !important;
+        }
+        html:not(.dark) .highlight-deadline-due {
+            background: linear-gradient(135deg, rgba(255, 237, 213, 0.95) 0%, rgba(209, 250, 229, 0.65) 45%, rgba(255, 255, 255, 0.98) 85%) !important;
+        }
+
         /* وميض الشارات */
         @keyframes badgeFlash {
             0%, 100% { opacity: 1; transform: scale(1); }
@@ -439,12 +462,16 @@
                     </div>
                     <div>
                         <h2 class="font-extrabold text-base text-red-700 dark:text-red-300 flex items-center gap-2">
-                            <span>تنبيه متابعة التسعير العاجل لشركة الراي الهندسية</span>
+                            <span>تنبيه متابعة التسعير ومواعيد التسليم لشركة الراي الهندسية</span>
                         </h2>
                         <p id="urgentAlertText" class="text-sm text-slate-700 dark:text-slate-300 mt-0.5"></p>
                     </div>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <button onclick="setFilterStatus('DEADLINE_DUE')" id="btnQuickDeadlineDue" class="hidden px-3.5 py-2 rounded-xl bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white text-xs font-extrabold shadow-lg shadow-orange-500/30 transition flex items-center gap-1.5 cursor-pointer badge-pulse">
+                        <i class="fa-solid fa-hourglass-end"></i>
+                        <span>قرب موعد التسليم (<span id="bannerDeadlineDueCount" class="num-en">0</span>)</span>
+                    </button>
                     <button onclick="setFilterStatus('SUPER_URGENT')" id="btnQuickSuperUrgent" class="hidden px-3.5 py-2 rounded-xl bg-gradient-to-r from-rose-600 to-orange-600 hover:from-rose-700 hover:to-orange-700 text-white text-xs font-extrabold shadow-lg shadow-rose-500/30 transition flex items-center gap-1.5 cursor-pointer super-badge-pulse">
                         <i class="fa-solid fa-triangle-exclamation"></i>
                         <span>مستعجل جداً (<span id="bannerSuperUrgentCount" class="num-en">0</span>)</span>
@@ -534,7 +561,7 @@
             <div class="flex flex-col lg:flex-row gap-3 justify-between">
                 <div class="relative flex-1">
                     <i class="fa-solid fa-magnifying-glass absolute right-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                    <input type="text" id="searchInput" oninput="renderProjects()" placeholder="ابحث بكود المشروع (QT/2026)، اسم المشروع، المنطقة، المسؤول، حالة العقد، أو رقم التواصل..." 
+                    <input type="text" id="searchInput" oninput="renderProjects()" placeholder="ابحث بكود المشروع (QT/2026)، اسم المشروع، المنطقة، المسؤول، حالة العقد أو التنفيذ، أو رقم التواصل..." 
                         class="w-full pr-11 pl-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none text-sm transition">
                 </div>
 
@@ -578,7 +605,7 @@
                                 <th class="py-3.5 px-4">المسؤول وتاريخ التكليف</th>
                                 <th class="py-3.5 px-4">مجلدات PC</th>
                                 <th class="py-3.5 px-4">إجمالي العرض (KWD)</th>
-                                <th class="py-3.5 px-4">الوضع ومتابعة العقد</th>
+                                <th class="py-3.5 px-4">الوضع ومتابعة العقد والتنفيذ</th>
                                 <th class="py-3.5 px-4">المُسجِّل والتحديث</th>
                                 <th class="py-3.5 px-4 text-center">إجراءات</th>
                             </tr>
@@ -925,16 +952,17 @@
                     </div>
                 </div>
 
-                <!-- قسم متابعة العقد والترسية (يظهر تلقائياً عند اختيار حالة "مرسي") -->
-                <div id="awardContractBox" class="hidden p-4 rounded-2xl bg-emerald-500/10 border-2 border-emerald-500/40 space-y-3.5 transition-all">
+                <!-- قسم متابعة العقد والموقف التنفيذي والجدول الزمني (يظهر تلقائياً عند اختيار حالة "مرسي") -->
+                <div id="awardContractBox" class="hidden p-4 rounded-2xl bg-emerald-500/10 border-2 border-emerald-500/40 space-y-4 transition-all">
                     <div class="flex items-center justify-between flex-wrap gap-2">
                         <span class="text-xs font-extrabold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
                             <i class="fa-solid fa-file-contract text-base"></i>
-                            <span>متابعة العقد وإجراءات ما بعد الترسية (وين وصلنا بالمشروع؟)</span>
+                            <span>متابعة العقد والموقف التنفيذي والجدول الزمني (خاص بالمشاريع المرسية)</span>
                         </span>
-                        <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">خاص بالمشاريع المرسية</span>
+                        <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">إدارة التعاقد والتنفيذ</span>
                     </div>
 
+                    <!-- الصف الأول: بيانات التعاقد -->
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                         <div>
                             <label class="block text-xs font-bold text-emerald-800 dark:text-emerald-300 mb-1">مرحلة / حالة العقد الحالية</label>
@@ -960,9 +988,45 @@
                         </div>
                     </div>
 
+                    <!-- الصف الثاني: الموقف التنفيذي وتواريخ المباشرة والإنجاز التقديري -->
+                    <div class="p-3.5 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-emerald-500/30 space-y-3">
+                        <div class="flex items-center justify-between flex-wrap gap-1">
+                            <span class="text-xs font-extrabold text-sky-700 dark:text-sky-300 flex items-center gap-1.5">
+                                <i class="fa-solid fa-helmet-safety"></i>
+                                <span>الموقف التنفيذي والبرنامج الزمني للمشروع</span>
+                            </span>
+                            <span class="text-[11px] text-slate-500 dark:text-slate-400">يُفعّل التنبيه البصري تلقائياً عند اقتراب موعد الإنجاز</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">الموقف التنفيذي الحالي</label>
+                                <select id="executionStatus" onchange="updateExecutionSchedulePreview()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-sky-400/60 dark:border-sky-700 text-xs font-extrabold outline-none focus:border-sky-500 cursor-pointer">
+                                    <option value="قيد التحضير والتجهيز للموقع (لم يُباشر التنفيذ بعد)">📋 قيد التحضير والتجهيز للموقع (لم يُباشر التنفيذ بعد)</option>
+                                    <option value="مُجدول للمباشرة في الموعد المحدد">📅 مُجدول للمباشرة في الموعد المحدد</option>
+                                    <option value="تمت المباشرة الفعلية وجاري التنفيذ">🏗️ تمت المباشرة الفعلية وجاري التنفيذ</option>
+                                    <option value="متوقف مؤقتاً (بانتظار اعتمادات / عوائق موقعية)">⏸️ متوقف مؤقتاً (بانتظار اعتمادات / عوائق موقعية)</option>
+                                    <option value="تم الإنجاز والتسليم الابتدائي">✅ تم الإنجاز والتسليم الابتدائي</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">تاريخ المباشرة (الفعلي / المجدول)</label>
+                                <input type="date" id="executionStartDate" onchange="updateExecutionSchedulePreview()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-sky-400/60 dark:border-sky-700 text-xs num-en font-bold outline-none focus:border-sky-500">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">التاريخ التقديري للإنجاز والتسليم</label>
+                                <input type="date" id="expectedCompletionDate" onchange="updateExecutionSchedulePreview()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-sky-400/60 dark:border-sky-700 text-xs num-en font-bold outline-none focus:border-sky-500">
+                            </div>
+                        </div>
+
+                        <div id="executionSchedulePreview" class="hidden p-2.5 rounded-xl text-xs font-bold flex items-center justify-between flex-wrap gap-2"></div>
+                    </div>
+
                     <div>
-                        <label class="block text-xs font-bold text-emerald-800 dark:text-emerald-300 mb-1">تفاصيل وموقف العقد الحالي (اكتب كل التفاصيل: تم استلامه من منو، ملاحظات التعديل، سبب الرفض...)</label>
-                        <textarea id="contractDetails" rows="2" placeholder="مثال: تم استلام مسودة العقد من العميل بتاريخ اليوم، وتمت مراجعتها والتأكيد عليها وبانتظار التوقيع النهائي..." class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-emerald-400 dark:border-emerald-700 text-sm outline-none focus:border-emerald-500"></textarea>
+                        <label class="block text-xs font-bold text-emerald-800 dark:text-emerald-300 mb-1">تفاصيل وموقف العقد والتنفيذ الحالي (ملاحظات الموقع، الاعتمادات، الدفعات...)</label>
+                        <textarea id="contractDetails" rows="2" placeholder="مثال: تم استلام أمر المباشرة وتجهيز الموقع، وموعد التسليم التقديري حسب الجدول الزمني المعتمد..." class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-emerald-400 dark:border-emerald-700 text-sm outline-none focus:border-emerald-500"></textarea>
                     </div>
                 </div>
 
@@ -1250,6 +1314,14 @@
             "تم الرفض": { box: "bg-rose-500/15 border-rose-500/40 text-rose-800 dark:text-rose-200", badge: "bg-rose-600 text-white", icon: "fa-circle-xmark" }
         };
 
+        const EXECUTION_STATUS_STYLE = {
+            "قيد التحضير والتجهيز للموقع (لم يُباشر التنفيذ بعد)": { badge: "bg-slate-600 text-white", icon: "fa-clipboard-list" },
+            "مُجدول للمباشرة في الموعد المحدد": { badge: "bg-indigo-600 text-white", icon: "fa-calendar-check" },
+            "تمت المباشرة الفعلية وجاري التنفيذ": { badge: "bg-sky-600 text-white", icon: "fa-person-digging" },
+            "متوقف مؤقتاً (بانتظار اعتمادات / عوائق موقعية)": { badge: "bg-amber-600 text-white", icon: "fa-circle-pause" },
+            "تم الإنجاز والتسليم الابتدائي": { badge: "bg-emerald-600 text-white", icon: "fa-circle-check" }
+        };
+
         const STORAGE_KEYS = {
             PROJECTS: 'alrai_eng_projects_v1',
             LOCATIONS: 'alrai_eng_locations_v1',
@@ -1273,6 +1345,73 @@
         let tempSelectedManagers = [];
         let tempContacts = [];
         let tempItemPrices = {};
+
+        // ============================================================
+        // حساب حالة اقتراب موعد الانتهاء للمشاريع المرسية (Deadline Alert)
+        // ============================================================
+        function getProjectDeadlineInfo(p) {
+            if (!p || p.status !== 'مرسي' || !p.expectedCompletionDate) {
+                return { hasDeadline: false, isDueSoon: false, isOverdue: false, isCompleted: false, daysLeft: null, label: '' };
+            }
+            const execStatus = p.executionStatus || 'قيد التحضير والتجهيز للموقع (لم يُباشر التنفيذ بعد)';
+            const isCompleted = execStatus === 'تم الإنجاز والتسليم الابتدائي';
+
+            const target = new Date(p.expectedCompletionDate);
+            if (isNaN(target.getTime())) {
+                return { hasDeadline: false, isDueSoon: false, isOverdue: false, isCompleted, daysLeft: null, label: '' };
+            }
+            const now = new Date();
+            now.setHours(0, 0, 0, 0);
+            target.setHours(0, 0, 0, 0);
+            const daysLeft = Math.round((target - now) / 86400000);
+
+            if (isCompleted) {
+                return { hasDeadline: true, isDueSoon: false, isOverdue: false, isCompleted: true, daysLeft, label: 'مُنجز ومُسلّم' };
+            }
+            if (daysLeft < 0) {
+                return { hasDeadline: true, isDueSoon: true, isOverdue: true, isCompleted: false, daysLeft, label: `متجاوز الموعد بـ ${Math.abs(daysLeft)} يوم` };
+            }
+            if (daysLeft === 0) {
+                return { hasDeadline: true, isDueSoon: true, isOverdue: false, isCompleted: false, daysLeft: 0, label: 'موعد التسليم اليوم!' };
+            }
+            if (daysLeft <= 14) {
+                return { hasDeadline: true, isDueSoon: true, isOverdue: false, isCompleted: false, daysLeft, label: `متبقي ${daysLeft} يوم على التسليم` };
+            }
+            return { hasDeadline: true, isDueSoon: false, isOverdue: false, isCompleted: false, daysLeft, label: `متبقي ${daysLeft} يوم` };
+        }
+
+        function updateExecutionSchedulePreview() {
+            const preview = document.getElementById('executionSchedulePreview');
+            const execStatus = document.getElementById('executionStatus').value;
+            const startVal = document.getElementById('executionStartDate').value;
+            const endVal = document.getElementById('expectedCompletionDate').value;
+
+            if (!startVal && !endVal) {
+                preview.classList.add('hidden');
+                return;
+            }
+
+            const info = getProjectDeadlineInfo({
+                status: 'مرسي',
+                executionStatus: execStatus,
+                expectedCompletionDate: endVal
+            });
+
+            preview.classList.remove('hidden');
+            if (info.isOverdue) {
+                preview.className = 'p-2.5 rounded-xl text-xs font-extrabold flex items-center justify-between flex-wrap gap-2 bg-rose-500/15 border border-rose-500/40 text-rose-700 dark:text-rose-300';
+                preview.innerHTML = `<span><i class="fa-solid fa-triangle-exclamation ml-1"></i> تنبيه الجدول الزمني: ${info.label}</span><span class="num-en">${endVal}</span>`;
+            } else if (info.isDueSoon) {
+                preview.className = 'p-2.5 rounded-xl text-xs font-extrabold flex items-center justify-between flex-wrap gap-2 bg-orange-500/15 border border-orange-500/40 text-orange-700 dark:text-orange-300';
+                preview.innerHTML = `<span><i class="fa-solid fa-hourglass-half ml-1"></i> تنبيه اقتراب التسليم: ${info.label}</span><span class="num-en">${endVal}</span>`;
+            } else if (info.hasDeadline) {
+                preview.className = 'p-2.5 rounded-xl text-xs font-bold flex items-center justify-between flex-wrap gap-2 bg-sky-500/10 border border-sky-500/30 text-sky-700 dark:text-sky-300';
+                preview.innerHTML = `<span><i class="fa-solid fa-calendar-check ml-1"></i> الحالة الزمنية: ${info.label}</span><span class="num-en">${startVal ? startVal + ' ➔ ' : ''}${endVal}</span>`;
+            } else {
+                preview.className = 'p-2.5 rounded-xl text-xs font-bold flex items-center justify-between flex-wrap gap-2 bg-indigo-500/10 border border-indigo-500/30 text-indigo-700 dark:text-indigo-300';
+                preview.innerHTML = `<span><i class="fa-solid fa-play ml-1"></i> تاريخ المباشرة المحدد:</span><span class="num-en">${startVal} (${getRelativeDaysArabic(startVal)})</span>`;
+            }
+        }
 
         // ============================================================
         // دالة ترتيب المشاريع من الكبير إلى الأصغر حسب الكود (QT/YYYY-XXX)
@@ -2240,6 +2379,7 @@
             document.getElementById('cancelReasonBox').classList.add('hidden');
             document.getElementById('priceRevisionBox').classList.add('hidden');
             document.getElementById('locationDropdownResults').classList.add('hidden');
+            document.getElementById('executionSchedulePreview').classList.add('hidden');
             
             tempItemPrices = {};
             document.getElementById('enableItemizedPricing').checked = false;
@@ -2291,13 +2431,17 @@
                 document.getElementById('cancelReason').value = p.cancelReason || '';
                 document.getElementById('projectNotes').value = p.notes || '';
 
-                // تعبئة بيانات العقد والترسية إن وجدت
+                // تعبئة بيانات العقد والموقف التنفيذي والجدول الزمني
                 document.getElementById('contractStage').value = p.contractStage || 'بانتظار إرسال العقد';
                 document.getElementById('contractNumber').value = p.contractNumber || '';
                 document.getElementById('contractDate').value = p.contractDate || new Date().toISOString().slice(0, 10);
+                document.getElementById('executionStatus').value = p.executionStatus || 'قيد التحضير والتجهيز للموقع (لم يُباشر التنفيذ بعد)';
+                document.getElementById('executionStartDate').value = p.executionStartDate || '';
+                document.getElementById('expectedCompletionDate').value = p.expectedCompletionDate || '';
                 document.getElementById('contractDetails').value = p.contractDetails || '';
 
                 handleStatusChange(p);
+                updateExecutionSchedulePreview();
             } else {
                 document.getElementById('modalTitle').textContent = 'إضافة مشروع / عرض سعر جديد';
                 document.getElementById('quotationCode').value = generateNextQuotationCode();
@@ -2309,6 +2453,9 @@
                 document.getElementById('contractDate').value = todayIso;
                 document.getElementById('contractStage').value = 'بانتظار إرسال العقد';
                 document.getElementById('contractNumber').value = '';
+                document.getElementById('executionStatus').value = 'قيد التحضير والتجهيز للموقع (لم يُباشر التنفيذ بعد)';
+                document.getElementById('executionStartDate').value = '';
+                document.getElementById('expectedCompletionDate').value = '';
                 document.getElementById('contractDetails').value = '';
                 updateAssignedDatePreview();
 
@@ -2489,6 +2636,7 @@
                 if (!document.getElementById('contractDate').value) {
                     document.getElementById('contractDate').value = new Date().toISOString().slice(0, 10);
                 }
+                updateExecutionSchedulePreview();
             } else {
                 awardBox.classList.add('hidden');
             }
@@ -2570,10 +2718,13 @@
             const cancelReason = document.getElementById('cancelReason').value.trim();
             const notes = document.getElementById('projectNotes').value.trim();
 
-            // بيانات العقد للمشاريع المرسية
+            // بيانات العقد والموقف التنفيذي والجدول الزمني للمشاريع المرسية
             const contractStage = status === 'مرسي' ? document.getElementById('contractStage').value : '';
             const contractNumber = status === 'مرسي' ? document.getElementById('contractNumber').value.trim() : '';
             const contractDate = status === 'مرسي' ? document.getElementById('contractDate').value : '';
+            const executionStatus = status === 'مرسي' ? document.getElementById('executionStatus').value : '';
+            const executionStartDate = status === 'مرسي' ? document.getElementById('executionStartDate').value : '';
+            const expectedCompletionDate = status === 'مرسي' ? document.getElementById('expectedCompletionDate').value : '';
             const contractDetails = status === 'مرسي' ? document.getElementById('contractDetails').value.trim() : '';
 
             if (status === 'ملغي' && !cancelReason) {
@@ -2635,6 +2786,9 @@
                     contractStage,
                     contractNumber,
                     contractDate,
+                    executionStatus,
+                    executionStartDate,
+                    expectedCompletionDate,
                     contractDetails,
                     cancelReason: status === 'ملغي' ? cancelReason : '',
                     notes,
@@ -2646,7 +2800,7 @@
 
                 showToast(`تم تحديث بيانات المشروع ${quotationCode} بنجاح`, 'success');
                 const statusChangedNote = oldProj.status !== status ? ` (وتغيير الحالة من "${oldProj.status}" إلى "${status}")` : '';
-                const contractLogNote = status === 'مرسي' && contractStage ? ` | مرحلة العقد: ${contractStage}` : '';
+                const contractLogNote = status === 'مرسي' && contractStage ? ` | مرحلة العقد: ${contractStage} | التنفيذ: ${executionStatus}` : '';
                 await logActivity('تعديل', `تعديل بيانات المشروع (${quotationCode} - ${projectName})${statusChangedNote}${contractLogNote}`);
             } else {
                 let initialAmount = baseAmountVal !== '' ? parseFloat(baseAmountVal) : 0;
@@ -2683,6 +2837,9 @@
                     contractStage,
                     contractNumber,
                     contractDate,
+                    executionStatus,
+                    executionStartDate,
+                    expectedCompletionDate,
                     contractDetails,
                     cancelReason: status === 'ملغي' ? cancelReason : '',
                     notes,
@@ -2695,7 +2852,7 @@
 
                 projects.unshift(newProject);
                 showToast(`تم حفظ المشروع الجديد ${quotationCode}`, 'success');
-                const contractLogNote = status === 'مرسي' && contractStage ? ` | مرحلة العقد: ${contractStage}` : '';
+                const contractLogNote = status === 'مرسي' && contractStage ? ` | مرحلة العقد: ${contractStage} | التنفيذ: ${executionStatus}` : '';
                 await logActivity('إضافة', `إضافة مشروع جديد (${quotationCode} - ${projectName}) في منطقة ${location} بحالة "${status}"${contractLogNote}`);
             }
 
@@ -2775,8 +2932,10 @@
 
         function renderStatusFilterTabs() {
             const container = document.getElementById('statusFilterTabs');
+            const dueSoonCount = projects.filter(p => getProjectDeadlineInfo(p).isDueSoon).length;
             const counts = {
                 ALL: projects.length,
+                DEADLINE_DUE: dueSoonCount,
                 SUPER_URGENT: projects.filter(p => p.isUrgent && p.status !== 'مرسي' && p.status !== 'ملغي').length,
                 URGENT: projects.filter(p => p.status === 'جديد' || p.status === 'قيد التسعير').length,
                 'جديد': projects.filter(p => p.status === 'جديد').length,
@@ -2789,6 +2948,7 @@
 
             const tabs = [
                 { key: 'ALL', label: 'الكل', icon: 'fa-layer-group' },
+                { key: 'DEADLINE_DUE', label: 'قرب موعد التسليم ⏳', icon: 'fa-hourglass-end', alert: counts.DEADLINE_DUE > 0 },
                 { key: 'SUPER_URGENT', label: 'مستعجل جداً 🔥', icon: 'fa-fire-flame-curved', alert: counts.SUPER_URGENT > 0 },
                 { key: 'URGENT', label: 'مطلوب تسعيره', icon: 'fa-bolt', alert: counts.URGENT > 0 },
                 { key: 'جديد', label: 'جديد', icon: 'fa-fire', alert: counts['جديد'] > 0 },
@@ -2837,6 +2997,7 @@
         }
 
         function updateKPIsAndAlerts() {
+            const deadlineDueProjects = projects.filter(p => getProjectDeadlineInfo(p).isDueSoon);
             const superUrgentProjects = projects.filter(p => p.isUrgent && p.status !== 'مرسي' && p.status !== 'ملغي');
             const newProjects = projects.filter(p => p.status === 'جديد');
             const pricingProjects = projects.filter(p => p.status === 'قيد التسعير');
@@ -2857,12 +3018,20 @@
 
             const banner = document.getElementById('urgentAlertBanner');
             const btnSuper = document.getElementById('btnQuickSuperUrgent');
+            const btnDeadline = document.getElementById('btnQuickDeadlineDue');
 
-            if (urgentCount > 0 || superUrgentProjects.length > 0) {
+            if (urgentCount > 0 || superUrgentProjects.length > 0 || deadlineDueProjects.length > 0) {
                 banner.classList.remove('hidden');
                 document.getElementById('bannerNewCount').textContent = newProjects.length;
                 document.getElementById('bannerPricingCount').textContent = pricingProjects.length;
                 
+                if (deadlineDueProjects.length > 0) {
+                    btnDeadline.classList.remove('hidden');
+                    document.getElementById('bannerDeadlineDueCount').textContent = deadlineDueProjects.length;
+                } else {
+                    btnDeadline.classList.add('hidden');
+                }
+
                 if (superUrgentProjects.length > 0) {
                     btnSuper.classList.remove('hidden');
                     document.getElementById('bannerSuperUrgentCount').textContent = superUrgentProjects.length;
@@ -2871,6 +3040,7 @@
                 }
 
                 let msgParts = [];
+                if (deadlineDueProjects.length > 0) msgParts.push(`يوجد <strong class="text-orange-600 dark:text-orange-400 underline">${deadlineDueProjects.length} مشروع مرسي اقترب موعد إنجازه/تسليمه ⏳</strong>`);
                 if (superUrgentProjects.length > 0) msgParts.push(`يوجد <strong class="text-rose-600 dark:text-rose-400 underline">${superUrgentProjects.length} مشروع مستعجل جداً 🔥</strong> بأولوية قصوى`);
                 if (newProjects.length > 0) msgParts.push(`لديك <strong>${newProjects.length}</strong> مشروع بحالة <span class="text-red-600 dark:text-red-400 font-extrabold">"جديد"</span>`);
                 if (pricingProjects.length > 0) msgParts.push(`و <strong>${pricingProjects.length}</strong> مشروع <span class="text-amber-600 dark:text-amber-400 font-extrabold">"قيد التسعير"</span>`);
@@ -2886,7 +3056,9 @@
             const managerFilter = document.getElementById('filterManager').value;
 
             return projects.filter(p => {
-                if (currentFilterStatus === 'SUPER_URGENT') {
+                if (currentFilterStatus === 'DEADLINE_DUE') {
+                    if (!getProjectDeadlineInfo(p).isDueSoon) return false;
+                } else if (currentFilterStatus === 'SUPER_URGENT') {
                     if (!p.isUrgent || p.status === 'مرسي' || p.status === 'ملغي') return false;
                 } else if (currentFilterStatus === 'URGENT') {
                     if (p.status !== 'جديد' && p.status !== 'قيد التسعير') return false;
@@ -2905,7 +3077,8 @@
                 if (search) {
                     const haystack = [
                         p.quotationCode, p.projectName, p.location, p.locationDetails, p.createdBy,
-                        p.contractStage || '', p.contractNumber || '', p.contractDetails || '',
+                        p.contractStage || '', p.contractNumber || '', p.executionStatus || '',
+                        p.executionStartDate || '', p.expectedCompletionDate || '', p.contractDetails || '',
                         ...(p.workTypes || []), ...(p.managers || []),
                         ...(p.contacts || []).map(c => `${c.name} ${c.phone}`), p.email, p.status
                     ].join(' ').toLowerCase();
@@ -2945,8 +3118,12 @@
             if (p.status !== 'مرسي') return '';
             const stage = p.contractStage || 'بانتظار إرسال العقد';
             const style = CONTRACT_STAGE_STYLE[stage] || CONTRACT_STAGE_STYLE['بانتظار إرسال العقد'];
+            const execStatus = p.executionStatus || 'قيد التحضير والتجهيز للموقع (لم يُباشر التنفيذ بعد)';
+            const execStyle = EXECUTION_STATUS_STYLE[execStatus] || EXECUTION_STATUS_STYLE['قيد التحضير والتجهيز للموقع (لم يُباشر التنفيذ بعد)'];
+            const deadlineInfo = getProjectDeadlineInfo(p);
+
             return `
-                <div class="p-3 rounded-xl border ${style.box} space-y-1.5 text-xs">
+                <div class="p-3 rounded-xl border ${style.box} space-y-2 text-xs">
                     <div class="flex items-center justify-between gap-2 flex-wrap">
                         <span class="font-extrabold flex items-center gap-1.5">
                             <i class="fa-solid fa-file-contract"></i>
@@ -2957,6 +3134,46 @@
                             <span>${stage}</span>
                         </span>
                     </div>
+
+                    <!-- الموقف التنفيذي والتواريخ الهندسية -->
+                    <div class="p-2.5 rounded-lg bg-white/75 dark:bg-slate-900/75 border border-current/15 space-y-1.5">
+                        <div class="flex items-center justify-between gap-1.5 flex-wrap">
+                            <span class="text-[11px] font-bold opacity-85"><i class="fa-solid fa-helmet-safety ml-1"></i>الموقف التنفيذي:</span>
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold inline-flex items-center gap-1 ${execStyle.badge}">
+                                <i class="fa-solid ${execStyle.icon}"></i>
+                                <span>${execStatus}</span>
+                            </span>
+                        </div>
+
+                        ${(p.executionStartDate || p.expectedCompletionDate) ? `
+                        <div class="grid grid-cols-2 gap-2 pt-1 border-t border-current/10 text-[11px]">
+                            <div>
+                                <span class="opacity-75 block text-[10px]">تاريخ المباشرة:</span>
+                                <span class="num-en font-extrabold">${p.executionStartDate || 'غير محدد'}</span>
+                            </div>
+                            <div class="text-left">
+                                <span class="opacity-75 block text-[10px]">الإنجاز التقديري:</span>
+                                <span class="num-en font-extrabold">${p.expectedCompletionDate || 'غير محدد'}</span>
+                            </div>
+                        </div>` : ''}
+
+                        ${deadlineInfo.hasDeadline ? `
+                        <div class="pt-1 border-t border-current/10 flex items-center justify-between">
+                            <span class="text-[10px] font-bold opacity-80">المؤشر الزمني للتسليم:</span>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-black ${
+                                deadlineInfo.isOverdue
+                                ? 'bg-rose-600 text-white badge-pulse'
+                                : deadlineInfo.isDueSoon
+                                    ? 'bg-orange-500 text-white badge-pulse'
+                                    : deadlineInfo.isCompleted
+                                        ? 'bg-emerald-600 text-white'
+                                        : 'bg-sky-500/20 text-sky-700 dark:text-sky-300'
+                            }">
+                                <i class="fa-solid ${deadlineInfo.isDueSoon ? 'fa-bell' : 'fa-clock'} ml-1"></i>${deadlineInfo.label}
+                            </span>
+                        </div>` : ''}
+                    </div>
+
                     ${(p.contractNumber || p.contractDate) ? `
                     <div class="flex items-center justify-between text-[11px] opacity-90 pt-1 border-t border-current/15">
                         ${p.contractNumber ? `<span>رقم العقد: <strong class="num-en">${p.contractNumber}</strong></span>` : '<span></span>'}
@@ -2973,7 +3190,12 @@
                 const hasRevisions = p.priceHistory && p.priceHistory.length > 1;
                 const prevPrice = hasRevisions ? p.priceHistory[p.priceHistory.length - 2].amount : null;
                 const isActiveSuperUrgent = p.isUrgent && p.status !== 'مرسي' && p.status !== 'ملغي';
-                const cardHighlightClass = isActiveSuperUrgent ? 'highlight-super-urgent border-rose-500' : st.cardClass;
+                const deadlineInfo = getProjectDeadlineInfo(p);
+                const cardHighlightClass = isActiveSuperUrgent
+                    ? 'highlight-super-urgent border-rose-500'
+                    : deadlineInfo.isDueSoon
+                        ? 'highlight-deadline-due border-orange-500'
+                        : st.cardClass;
                 
                 const creatorNameDisplay = p.createdBy || 'م. أمير';
 
@@ -2984,6 +3206,7 @@
                             <div class="flex items-center gap-1.5 flex-wrap">
                                 <span class="inline-block px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-sky-600 dark:text-sky-400 font-extrabold text-xs num-en border border-slate-200 dark:border-slate-700">${p.quotationCode}</span>
                                 ${p.isUrgent ? `<span class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-rose-600 to-orange-600 text-white text-[11px] font-black shadow-md shadow-rose-500/30 flex items-center gap-1 ${isActiveSuperUrgent ? 'super-badge-pulse' : ''}"><i class="fa-solid fa-fire-flame-curved"></i> مستعجل</span>` : ''}
+                                ${deadlineInfo.isDueSoon ? `<span class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-orange-600 to-amber-600 text-white text-[11px] font-black shadow-md shadow-orange-500/30 flex items-center gap-1 badge-pulse"><i class="fa-solid fa-hourglass-end"></i> ${deadlineInfo.label}</span>` : ''}
                             </div>
                             <span class="px-3 py-1 rounded-full text-xs font-extrabold border flex items-center gap-1.5 shrink-0 ${st.badgeClass}"><i class="fa-solid ${st.icon}"></i><span>${p.status}</span></span>
                         </div>
@@ -3075,24 +3298,29 @@
             tbody.innerHTML = list.map(p => {
                 const st = STATUS_CONFIG[p.status] || STATUS_CONFIG['جديد'];
                 const isActiveSuperUrgent = p.isUrgent && p.status !== 'مرسي' && p.status !== 'ملغي';
+                const deadlineInfo = getProjectDeadlineInfo(p);
                 const rowHighlight = isActiveSuperUrgent 
                     ? 'bg-rose-500/15 dark:bg-rose-950/45 border-r-4 border-r-rose-500' 
-                    : p.status === 'جديد' 
-                        ? 'bg-red-500/10 dark:bg-red-950/30 border-r-4 border-r-red-500' 
-                        : p.status === 'قيد التسعير' 
-                            ? 'bg-amber-500/10 dark:bg-amber-950/25 border-r-4 border-r-amber-500' 
-                            : 'hover:bg-slate-50 dark:hover:bg-slate-800/40';
+                    : deadlineInfo.isDueSoon
+                        ? 'bg-orange-500/15 dark:bg-orange-950/40 border-r-4 border-r-orange-500'
+                        : p.status === 'جديد' 
+                            ? 'bg-red-500/10 dark:bg-red-950/30 border-r-4 border-r-red-500' 
+                            : p.status === 'قيد التسعير' 
+                                ? 'bg-amber-500/10 dark:bg-amber-950/25 border-r-4 border-r-amber-500' 
+                                : 'hover:bg-slate-50 dark:hover:bg-slate-800/40';
                 const hasRevisions = p.priceHistory && p.priceHistory.length > 1;
                 const creatorNameDisplay = p.createdBy || 'م. أمير';
 
                 const contractStage = p.contractStage || 'بانتظار إرسال العقد';
                 const contractStyle = CONTRACT_STAGE_STYLE[contractStage] || CONTRACT_STAGE_STYLE['بانتظار إرسال العقد'];
+                const execStatus = p.executionStatus || 'قيد التحضير والتجهيز للموقع (لم يُباشر التنفيذ بعد)';
 
                 return `
                 <tr class="${rowHighlight} transition">
                     <td class="py-3.5 px-4 whitespace-nowrap">
                         <span class="font-extrabold num-en text-sky-600 dark:text-sky-400 text-xs block">${p.quotationCode}</span>
                         ${p.isUrgent ? `<span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-black"><i class="fa-solid fa-fire-flame-curved"></i> مستعجل</span>` : ''}
+                        ${deadlineInfo.isDueSoon ? `<span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded bg-orange-600 text-white text-[10px] font-black badge-pulse"><i class="fa-solid fa-hourglass-end"></i> ${deadlineInfo.label}</span>` : ''}
                     </td>
                     <td class="py-3.5 px-4 max-w-xs">
                         <div onclick="openDetailsModal('${p.id}')" class="font-bold text-slate-800 dark:text-white hover:text-sky-500 cursor-pointer">${p.projectName}</div>
@@ -3123,12 +3351,13 @@
                     <td class="py-3.5 px-4">
                         <span class="px-2.5 py-1 rounded-full text-xs font-extrabold border inline-flex items-center gap-1.5 whitespace-nowrap ${st.badgeClass}"><i class="fa-solid ${st.icon}"></i><span>${p.status}</span></span>
                         ${p.status === 'مرسي' ? `
-                            <div class="mt-1.5 space-y-0.5 max-w-[230px]">
+                            <div class="mt-1.5 space-y-1 max-w-[260px]">
                                 <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold inline-flex items-center gap-1 ${contractStyle.badge}">
                                     <i class="fa-solid ${contractStyle.icon}"></i>
                                     <span>${contractStage}</span>
                                 </span>
-                                ${p.contractNumber ? `<div class="text-[10px] font-bold text-slate-600 dark:text-slate-300">عقد: <span class="num-en">${p.contractNumber}</span></div>` : ''}
+                                <div class="text-[10px] font-bold text-sky-700 dark:text-sky-300"><i class="fa-solid fa-helmet-safety ml-1"></i>${execStatus}</div>
+                                ${(p.executionStartDate || p.expectedCompletionDate) ? `<div class="text-[10px] text-slate-500 dark:text-slate-400 num-en">${p.executionStartDate ? 'مباشرة: ' + p.executionStartDate : ''} ${p.expectedCompletionDate ? ' | تسليم: ' + p.expectedCompletionDate : ''}</div>` : ''}
                                 ${p.contractDetails ? `<div class="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2" title="${p.contractDetails}">${p.contractDetails}</div>` : ''}
                             </div>
                         ` : ''}
@@ -3175,6 +3404,9 @@
 
             const contractStage = p.contractStage || 'بانتظار إرسال العقد';
             const contractStyle = CONTRACT_STAGE_STYLE[contractStage] || CONTRACT_STAGE_STYLE['بانتظار إرسال العقد'];
+            const execStatus = p.executionStatus || 'قيد التحضير والتجهيز للموقع (لم يُباشر التنفيذ بعد)';
+            const execStyle = EXECUTION_STATUS_STYLE[execStatus] || EXECUTION_STATUS_STYLE['قيد التحضير والتجهيز للموقع (لم يُباشر التنفيذ بعد)'];
+            const deadlineInfo = getProjectDeadlineInfo(p);
 
             printArea.innerHTML = `
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b-2 border-sky-600">
@@ -3200,17 +3432,33 @@
                 </div>
 
                 ${p.status === 'مرسي' ? `
-                <div class="p-4 rounded-2xl border-2 ${contractStyle.box} space-y-2.5">
+                <div class="p-4 rounded-2xl border-2 ${contractStyle.box} space-y-3">
                     <div class="flex items-center justify-between flex-wrap gap-2">
                         <h4 class="text-xs font-extrabold flex items-center gap-1.5">
                             <i class="fa-solid fa-file-contract text-base"></i>
-                            <span>بيانات العقد ومتابعة ما بعد الترسية</span>
+                            <span>بيانات العقد والموقف التنفيذي والبرنامج الزمني</span>
                         </h4>
                         <span class="px-3 py-1 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 ${contractStyle.badge}">
                             <i class="fa-solid ${contractStyle.icon}"></i>
                             <span>${contractStage}</span>
                         </span>
                     </div>
+
+                    <div class="p-3 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-current/15 space-y-2 text-xs">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <span class="font-bold">الموقف التنفيذي للمشروع:</span>
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold inline-flex items-center gap-1.5 ${execStyle.badge}">
+                                <i class="fa-solid ${execStyle.icon}"></i>
+                                <span>${execStatus}</span>
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-current/10">
+                            <div>تاريخ المباشرة: <strong class="num-en">${p.executionStartDate || 'غير محدد'}</strong></div>
+                            <div>الإنجاز التقديري: <strong class="num-en">${p.expectedCompletionDate || 'غير محدد'}</strong></div>
+                            <div>المؤشر الزمني: <strong>${deadlineInfo.hasDeadline ? deadlineInfo.label : 'غير محدد'}</strong></div>
+                        </div>
+                    </div>
+
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1 border-t border-current/15">
                         <div>رقم العقد / أمر الشراء: <strong class="num-en">${p.contractNumber || 'غير مسجل'}</strong></div>
                         <div>تاريخ تحديث العقد: <strong class="num-en">${p.contractDate || 'غير محدد'}</strong></div>
@@ -3322,13 +3570,14 @@
         // ============================================================
         const PRINT_FILTER_OPTIONS = [
             { key: 'ALL', label: 'الكل (جميع المشاريع)', reportTitle: 'تقرير المشاريع وعروض الأسعار', icon: 'fa-layer-group' },
+            { key: 'DEADLINE_DUE', label: 'قرب موعد التسليم ⏳', reportTitle: 'تقرير المشاريع المرسية القريبة من موعد التسليم', icon: 'fa-hourglass-end' },
             { key: 'SUPER_URGENT', label: 'مستعجل جداً 🔥', reportTitle: 'تقرير المشاريع المستعجلة جداً (أولوية قصوى)', icon: 'fa-fire-flame-curved' },
             { key: 'URGENT', label: 'مطلوب تسعيره', reportTitle: 'تقرير المشاريع المطلوب تسعيرها (جديد + قيد التسعير)', icon: 'fa-bolt' },
             { key: 'جديد', label: 'جديد', reportTitle: 'تقرير المشاريع الجديدة (لم تُسعّر بعد)', icon: 'fa-fire' },
             { key: 'قيد التسعير', label: 'قيد التسعير', reportTitle: 'تقرير المشاريع قيد التسعير', icon: 'fa-calculator' },
             { key: 'تم تقديم العرض', label: 'تم تقديم العرض', reportTitle: 'تقرير عروض الأسعار المقدمة', icon: 'fa-paper-plane' },
             { key: 'تحديث عرض السعر', label: 'تحديث عرض السعر', reportTitle: 'تقرير عروض الأسعار المحدثة', icon: 'fa-code-branch' },
-            { key: 'مرسي', label: 'مرسي', reportTitle: 'تقرير المشاريع المرسية وحالة العقود', icon: 'fa-trophy' },
+            { key: 'مرسي', label: 'مرسي', reportTitle: 'تقرير المشاريع المرسية وحالة العقود والتنفيذ', icon: 'fa-trophy' },
             { key: 'ملغي', label: 'ملغي', reportTitle: 'تقرير المشاريع الملغاة', icon: 'fa-ban' }
         ];
 
@@ -3411,7 +3660,9 @@
                     return false;
                 }
 
-                if (filterKey === 'SUPER_URGENT') {
+                if (filterKey === 'DEADLINE_DUE') {
+                    return getProjectDeadlineInfo(p).isDueSoon;
+                } else if (filterKey === 'SUPER_URGENT') {
                     return p.isUrgent && p.status !== 'مرسي' && p.status !== 'ملغي';
                 } else if (filterKey === 'URGENT') {
                     return p.status === 'جديد' || p.status === 'قيد التسعير';
@@ -3444,7 +3695,7 @@
                         ? 'bg-sky-600 text-white border-sky-600 shadow-sm' 
                         : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:border-sky-500'
                     }">
-                        <i class="fa-solid ${opt.icon} ${opt.key === 'SUPER_URGENT' && !active ? 'text-rose-500' : ''}"></i>
+                        <i class="fa-solid ${opt.icon} ${(opt.key === 'SUPER_URGENT' || opt.key === 'DEADLINE_DUE') && !active ? 'text-rose-500' : ''}"></i>
                         <span>${opt.label}</span>
                         <span class="px-1.5 py-0.2 rounded text-[11px] num-en ${active ? 'bg-white/20 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'}">${count}</span>
                     </button>
@@ -3488,138 +3739,141 @@
                 ? 'جميع المسؤولين'
                 : `المسؤول: ${selectedManager}`;
 
-            return `${filterMeta.reportTitle} • ${managerText} • ${periodText}`;
+            return {
+                selectedManager,
+                filterMeta,
+                periodText,
+                managerText,
+                fullSubtitle: `${filterMeta.reportTitle} • ${managerText} • ${periodText}`
+            };
         }
 
         function renderAllProjectsPrintContent() {
+            const area = document.getElementById('allProjectsPrintArea');
             const listToPrint = getProjectsForPrintFilter(currentPrintFilter);
-            const printArea = document.getElementById('allProjectsPrintArea');
-            const descriptor = buildPrintHeaderDescriptor();
+            const desc = buildPrintHeaderDescriptor();
+            const totalSum = listToPrint.filter(p => p.status !== 'ملغي').reduce((acc, p) => acc + (parseFloat(p.currentAmount) || 0), 0);
 
-            document.getElementById('printFilterCountLabel').textContent = `عدد المشاريع المختارة: ${listToPrint.length}`;
-            document.getElementById('printActionBtnText').textContent = `طباعة / PDF (${listToPrint.length})`;
+            const countLabel = document.getElementById('printFilterCountLabel');
+            const btnText = document.getElementById('printActionBtnText');
+            if (countLabel) countLabel.textContent = `عدد المشاريع المطابقة: ${listToPrint.length} مشروع`;
+            if (btnText) btnText.textContent = `طباعة / PDF (${listToPrint.length})`;
 
-            if (listToPrint.length === 0) {
-                printArea.innerHTML = `
-                    <div class="py-16 text-center text-slate-500 space-y-2">
-                        <i class="fa-solid fa-folder-open text-4xl text-slate-300"></i>
-                        <p class="font-bold text-base text-slate-700">لا توجد مشاريع مطابقة لخيارات الطباعة المحددة</p>
-                        <p class="text-xs">${descriptor}</p>
-                    </div>
-                    ${buildPrintedByFooter()}
-                `;
-                return;
-            }
-
-            const totalSum = listToPrint
-                .filter(p => currentPrintFilter === 'ملغي' ? true : p.status !== 'ملغي')
-                .reduce((acc, p) => acc + (parseFloat(p.currentAmount) || 0), 0);
-
-            printArea.innerHTML = `
-                <div class="flex items-center justify-between pb-4 border-b-2 border-sky-600 mb-6">
+            area.innerHTML = `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b-2 border-sky-600">
                     <div class="flex items-center gap-3">
                         <div class="w-12 h-12 rounded-2xl bg-sky-600 text-white flex items-center justify-center text-2xl shrink-0"><i class="fa-solid fa-compass-drafting"></i></div>
                         <div>
-                            <h2 class="text-lg font-black text-slate-900">شركة الراي الهندسية لتشييد و تشطيب المباني</h2>
-                            <p class="text-xs font-bold text-sky-700">${descriptor}</p>
+                            <h2 class="text-xl font-black text-slate-900">شركة الراي الهندسية لتشييد و تشطيب المباني</h2>
+                            <p class="text-xs font-extrabold text-sky-700">${desc.fullSubtitle}</p>
                         </div>
                     </div>
-                    <div class="text-left text-xs text-slate-500">
-                        <div>تاريخ التقرير: <span class="num-en font-bold">${new Date().toLocaleDateString('en-GB')}</span></div>
-                        <div>عدد المشاريع: <span class="num-en font-bold">${listToPrint.length}</span></div>
+                    <div class="text-left text-xs text-slate-600">
+                        <div>تاريخ التقرير: <strong class="num-en">${new Date().toLocaleDateString('en-GB')}</strong></div>
+                        <div>عدد المشاريع: <strong class="num-en">${listToPrint.length}</strong></div>
+                        <div>إجمالي القيمة: <strong class="num-en text-emerald-700">${formatKWD(totalSum)} KWD</strong></div>
                     </div>
                 </div>
 
-                <div class="table-responsive">
-                    <table class="w-full text-right border-collapse text-xs">
+                ${listToPrint.length === 0 ? `
+                    <div class="py-12 text-center text-slate-500 font-bold text-sm border border-dashed border-slate-300 rounded-2xl">
+                        لا توجد مشاريع مطابقة للخيارات المحددة (${desc.managerText} - ${desc.periodText} - ${desc.filterMeta.label}).
+                    </div>
+                ` : `
+                    <table class="w-full text-right border-collapse border border-slate-300 text-xs">
                         <thead>
-                            <tr class="bg-slate-100 border-b-2 border-slate-300 text-slate-700 font-extrabold">
-                                <th class="p-2.5">الكود</th>
-                                <th class="p-2.5">اسم المشروع والموقع</th>
-                                <th class="p-2.5">نوع الأعمال</th>
-                                <th class="p-2.5">المسؤول وتاريخ الاستلام</th>
-                                <th class="p-2.5">القيمة (KWD)</th>
-                                <th class="p-2.5">الوضع وتفاصيل العقد</th>
+                            <tr class="bg-slate-100 text-slate-800 font-extrabold">
+                                <th class="border border-slate-300 p-2">#</th>
+                                <th class="border border-slate-300 p-2">الكود</th>
+                                <th class="border border-slate-300 p-2">اسم المشروع والموقع</th>
+                                <th class="border border-slate-300 p-2">الأعمال والتسعير</th>
+                                <th class="border border-slate-300 p-2">المسؤول والتاريخ</th>
+                                <th class="border border-slate-300 p-2">القيمة (KWD)</th>
+                                <th class="border border-slate-300 p-2">الحالة ومتابعة العقد والتنفيذ</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-slate-200">
-                            ${listToPrint.map(p => `
-                                <tr>
-                                    <td class="p-2.5 font-extrabold num-en text-sky-700">
+                        <tbody>
+                            ${listToPrint.map((p, idx) => {
+                                const contractNote = p.status === 'مرسي'
+                                    ? ` | العقد: ${p.contractStage || 'بانتظار إرسال العقد'}${p.contractNumber ? ` (${p.contractNumber})` : ''} | التنفيذ: ${p.executionStatus || 'قيد التحضير والتجهيز للموقع'}${p.executionStartDate ? ` | مباشرة: ${p.executionStartDate}` : ''}${p.expectedCompletionDate ? ` | تسليم: ${p.expectedCompletionDate}` : ''}${p.contractDetails ? ` - ${p.contractDetails}` : ''}`
+                                    : '';
+                                return `
+                                <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50'}">
+                                    <td class="border border-slate-300 p-2 num-en font-bold">${idx + 1}</td>
+                                    <td class="border border-slate-300 p-2 num-en font-bold text-sky-700">
                                         ${p.quotationCode}
-                                        ${p.isUrgent ? '<div class="text-[10px] text-rose-600 font-sans font-black">[مستعجل]</div>' : ''}
+                                        ${p.isUrgent ? '<div class="text-[10px] text-rose-600 font-black">🔥 مستعجل</div>' : ''}
                                     </td>
-                                    <td class="p-2.5">
-                                        <div class="font-bold text-slate-900">${p.projectName}</div>
-                                        <div class="text-[11px] text-slate-500">${p.location || ''} ${p.locationDetails ? `(${p.locationDetails})` : ''}</div>
+                                    <td class="border border-slate-300 p-2">
+                                        <div class="font-bold">${p.projectName}</div>
+                                        <div class="text-slate-500">${p.location || '-'} ${p.locationDetails ? `(${p.locationDetails})` : ''}</div>
                                     </td>
-                                    <td class="p-2.5">
+                                    <td class="border border-slate-300 p-2">
                                         ${(p.workTypes || []).map(w => {
-                                            const ip = (p.isItemized && p.itemPrices && p.itemPrices[w] > 0) ? ` (${formatKWD(p.itemPrices[w])})` : '';
-                                            return w + ip;
-                                        }).join(' ، ') || '-'}
+                                            const ip = (p.isItemized && p.itemPrices && p.itemPrices[w] > 0) ? `: ${formatKWD(p.itemPrices[w])} KWD` : '';
+                                            return `<div>• ${w}${ip}</div>`;
+                                        }).join('') || '-'}
                                     </td>
-                                    <td class="p-2.5">
+                                    <td class="border border-slate-300 p-2">
                                         <div>${(p.managers || []).join(' ، ') || '-'}</div>
-                                        <div class="text-[10px] num-en text-slate-500">${p.assignedDate || ''}</div>
+                                        ${p.assignedDate ? `<div class="num-en text-[10px] text-slate-500">${p.assignedDate}</div>` : ''}
                                     </td>
-                                    <td class="p-2.5 font-black num-en text-slate-900">${p.currentAmount > 0 ? formatKWD(p.currentAmount) : '-'}</td>
-                                    <td class="p-2.5">
-                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-200 text-slate-800">${p.status}</span>
-                                        ${p.status === 'مرسي' ? `<div class="text-[10px] font-bold text-emerald-700 mt-1">${p.contractStage || 'بانتظار إرسال العقد'}${p.contractNumber ? ` (${p.contractNumber})` : ''}</div>` : ''}
-                                        ${p.status === 'مرسي' && p.contractDetails ? `<div class="text-[10px] text-slate-500 mt-0.5">${p.contractDetails}</div>` : ''}
+                                    <td class="border border-slate-300 p-2 num-en font-extrabold">${p.currentAmount > 0 ? formatKWD(p.currentAmount) : '-'}</td>
+                                    <td class="border border-slate-300 p-2 font-bold">
+                                        <div>${p.status}</div>
+                                        ${contractNote ? `<div class="text-[10px] font-normal text-emerald-800 mt-0.5">${contractNote}</div>` : ''}
                                     </td>
                                 </tr>
-                            `).join('')}
+                            `}).join('')}
                         </tbody>
                     </table>
-                </div>
-
-                <div class="mt-6 pt-4 border-t border-slate-300 flex items-center justify-between font-bold text-sm">
-                    <span>إجمالي قيمة العروض في هذا التقرير:</span>
-                    <span class="num-en text-sky-700 text-base">${formatKWD(totalSum)} KWD</span>
-                </div>
-                ${buildPrintedByFooter()}
-            `;
+                `}
+                ${buildPrintedByFooter()}`;
         }
 
         function sharePrintReportSummary() {
             const listToPrint = getProjectsForPrintFilter(currentPrintFilter);
             if (listToPrint.length === 0) {
-                showToast('لا توجد مشاريع في هذه الفئة للمشاركة', 'warning');
+                showToast('لا توجد مشاريع في القائمة الحالية للمشاركة!', 'warning');
                 return;
             }
-            const descriptor = buildPrintHeaderDescriptor();
+            const desc = buildPrintHeaderDescriptor();
+            const totalSum = listToPrint.filter(p => p.status !== 'ملغي').reduce((acc, p) => acc + (parseFloat(p.currentAmount) || 0), 0);
+
             const lines = [
                 `*شركة الراي الهندسية لتشييد و تشطيب المباني*`,
-                `📋 *${descriptor}* (${listToPrint.length} مشروع)`,
-                `📅 التاريخ: ${new Date().toLocaleDateString('en-GB')}`,
-                `━━━━━━━━━━━━━━`
+                `📋 *${desc.filterMeta.reportTitle}*`,
+                `👤 ${desc.managerText} | 🗓️ ${desc.periodText}`,
+                `📊 العدد: ${listToPrint.length} مشروع | الإجمالي: ${formatKWD(totalSum)} KWD`,
+                `────────────────────`,
+                ...listToPrint.map((p, idx) => {
+                    const mgrs = (p.managers || []).join(' ، ') || 'غير محدد';
+                    const amt = p.currentAmount > 0 ? `${formatKWD(p.currentAmount)} KWD` : 'لم يُسعّر';
+                    const execTxt = p.status === 'مرسي'
+                        ? ` | العقد: ${p.contractStage || 'بانتظار العقد'} | التنفيذ: ${p.executionStatus || 'قيد التحضير'}${p.expectedCompletionDate ? ` (تسليم: ${p.expectedCompletionDate})` : ''}`
+                        : '';
+                    return `${idx + 1}. *${p.quotationCode}* - ${p.projectName}\n   📍 ${p.location || '-'} | 👷 ${mgrs} | 💰 ${amt} | 📌 ${p.status}${execTxt}`;
+                }),
+                `────────────────────`,
+                `تم الإعداد بواسطة: ${getPrintedByName()}`
             ];
-            listToPrint.forEach((p, idx) => {
-                const urgentTag = p.isUrgent ? ' 🔥[مستعجل]' : '';
-                const amountTag = p.currentAmount > 0 ? ` | 💰 ${formatKWD(p.currentAmount)} KWD` : '';
-                const contractTag = p.status === 'مرسي' && p.contractStage ? ` | 📄 العقد: ${p.contractStage}` : '';
-                lines.push(`${idx + 1}. *${p.quotationCode}*${urgentTag} - ${p.projectName} (${p.location || '-'}) | الحالة: ${p.status}${contractTag}${amountTag}`);
-            });
 
-            const textSummary = lines.join('\n');
+            const shareText = lines.join('\n');
+
             if (navigator.share) {
                 navigator.share({
-                    title: descriptor,
-                    text: textSummary
+                    title: desc.fullSubtitle,
+                    text: shareText
                 }).catch(() => {});
-            } else if (navigator.clipboard) {
-                navigator.clipboard.writeText(textSummary).then(() => {
-                    showToast('تم نسخ ملخص التقرير للحافظة وجاهز للإرسال (واتساب / إيميل)', 'success');
-                });
+            } else {
+                copyPathToClipboard(shareText, 'تم نسخ تقرير المشاريع المنسق إلى الحافظة جاهزاً للإرسال عبر واتساب أو الإيميل!');
             }
         }
 
         function printAllProjectsAction() {
             const listToPrint = getProjectsForPrintFilter(currentPrintFilter);
             if (listToPrint.length === 0) {
-                showToast('لا توجد مشاريع في هذه الفئة للطباعة', 'warning');
+                showToast('لا توجد مشاريع في هذه الفئة للطباعة!', 'warning');
                 return;
             }
             window.print();
@@ -3639,22 +3893,25 @@
         }
 
         function renderSettingsLists() {
-            const worksList = document.getElementById('settingsWorksList');
-            worksList.innerHTML = workTypes.map((w, idx) => `
-                <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                    <input type="text" value="${w}" onchange="renameWorkType(${idx}, this.value)" class="bg-transparent text-xs font-bold text-slate-800 dark:text-white outline-none flex-1 px-1 focus:bg-white dark:focus:bg-slate-900 rounded">
-                    <button onclick="deleteWorkType(${idx})" class="text-red-500 hover:bg-red-500/15 p-1.5 rounded-lg text-xs cursor-pointer" title="حذف"><i class="fa-solid fa-trash-can"></i></button>
+            const worksContainer = document.getElementById('settingsWorksList');
+            worksContainer.innerHTML = workTypes.map((w, idx) => `
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    <span class="text-xs font-bold truncate">${w}</span>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button onclick="renameWorkType(${idx})" class="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-600 hover:bg-amber-500 hover:text-white text-xs cursor-pointer"><i class="fa-solid fa-pen"></i></button>
+                        <button onclick="deleteWorkType(${idx})" class="w-7 h-7 rounded-lg bg-red-500/15 text-red-600 hover:bg-red-500 hover:text-white text-xs cursor-pointer"><i class="fa-solid fa-trash"></i></button>
+                    </div>
                 </div>`).join('');
 
-            const managersList = document.getElementById('settingsManagersList');
-            managersList.innerHTML = savedManagers.map((m, idx) => `
+            const managersContainer = document.getElementById('settingsManagersList');
+            managersContainer.innerHTML = savedManagers.map((m, idx) => `
                 <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-bold">
                     <span>${m}</span>
                     <button onclick="deleteSavedManager(${idx})" class="hover:text-red-500 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
                 </span>`).join('');
         }
 
-        function addWorkTypeFromSettings() {
+        async function addWorkTypeFromSettings() {
             const input = document.getElementById('settingsNewWorkInput');
             const val = input.value.trim();
             if (!val) return;
@@ -3663,26 +3920,41 @@
                 saveAllToStorage();
                 renderSettingsLists();
                 showToast(`تمت إضافة "${val}"`, 'success');
+                await logActivity('إضافة', `إضافة نوع عمل جديد إلى القائمة: "${val}"`);
             }
             input.value = '';
         }
 
-        function renameWorkType(index, newName) {
+        async function renameWorkType(idx) {
+            const oldName = workTypes[idx];
+            const newName = prompt('أدخل الاسم الجديد لنوع العمل:', oldName);
+            if (!newName || !newName.trim() || newName.trim() === oldName) return;
             const trimmed = newName.trim();
-            if (!trimmed) return;
-            workTypes[index] = trimmed;
-            saveAllToStorage();
-            showToast('تم تعديل اسم نوع العمل وحفظه', 'success');
-        }
-
-        function deleteWorkType(index) {
-            workTypes.splice(index, 1);
+            workTypes[idx] = trimmed;
+            projects.forEach(p => { 
+                if (p.workTypes) p.workTypes = p.workTypes.map(w => w === oldName ? trimmed : w); 
+                if (p.itemPrices && p.itemPrices[oldName] !== undefined) {
+                    p.itemPrices[trimmed] = p.itemPrices[oldName];
+                    delete p.itemPrices[oldName];
+                }
+            });
             saveAllToStorage();
             renderSettingsLists();
-            showToast('تم حذف نوع العمل من القائمة', 'warning');
+            renderProjects();
+            showToast(`تم تعديل الاسم إلى "${trimmed}"`, 'success');
+            await logActivity('تعديل', `تعديل اسم نوع عمل من "${oldName}" إلى "${trimmed}"`);
         }
 
-        function addManagerFromSettings() {
+        async function deleteWorkType(idx) {
+            const removed = workTypes[idx];
+            workTypes.splice(idx, 1);
+            saveAllToStorage();
+            renderSettingsLists();
+            showToast(`تم حذف "${removed}"`, 'warning');
+            await logActivity('حذف', `حذف نوع عمل من القائمة: "${removed}"`);
+        }
+
+        async function addManagerFromSettings() {
             const input = document.getElementById('settingsNewManagerInput');
             const val = input.value.trim();
             if (!val) return;
@@ -3691,19 +3963,23 @@
                 saveAllToStorage();
                 populateManagerFilter();
                 renderSettingsLists();
-                showToast(`تم حفظ اسم "${val}"`, 'success');
+                showToast(`تمت إضافة المسؤول "${val}"`, 'success');
+                await logActivity('إضافة', `إضافة مسؤول جديد للقائمة السريعة: "${val}"`);
             }
             input.value = '';
         }
 
-        function deleteSavedManager(index) {
-            savedManagers.splice(index, 1);
+        async function deleteSavedManager(idx) {
+            const removed = savedManagers[idx];
+            savedManagers.splice(idx, 1);
             saveAllToStorage();
             populateManagerFilter();
             renderSettingsLists();
+            showToast(`تم حذف "${removed}" من القائمة السريعة`, 'info');
+            await logActivity('حذف', `حذف مسؤول من القائمة السريعة: "${removed}"`);
         }
 
-        function addLocationFromSettings() {
+        async function addLocationFromSettings() {
             const input = document.getElementById('settingsNewLocationInput');
             const val = input.value.trim();
             if (!val) return;
@@ -3711,6 +3987,7 @@
                 kuwaitAreas.unshift(val);
                 saveAllToStorage();
                 showToast(`تمت إضافة منطقة "${val}"`, 'success');
+                await logActivity('إضافة', `إضافة منطقة جديدة إلى القائمة: "${val}"`);
             }
             input.value = '';
         }
@@ -3721,40 +3998,23 @@
 
         function exportToCSV() {
             if (projects.length === 0) {
-                showToast('لا توجد مشاريع متاحة لتصديرها حالياً', 'warning');
+                showToast('لا توجد مشاريع لتصديرها!', 'warning');
                 return;
             }
-
-            const headers = ['كود المشروع', 'الأولوية', 'اسم المشروع', 'الموقع', 'تفاصيل الموقع', 'نوع الأعمال وتفصيل الأسعار', 'المسؤول عن المشروع', 'تاريخ الاستلام', 'جهات التواصل والأرقام', 'البريد الإلكتروني', 'تاريخ تقديم العرض', 'قيمة العرض الإجمالية (KWD)', 'وضع المشروع', 'حالة العقد (للمرسي)', 'رقم العقد', 'تفاصيل العقد', 'سبب الإلغاء', 'عدد تحديثات السعر', 'بواسطة', 'آخر تحديث'];
-            const rows = [...projects].sort(compareQuotationCodeDesc).map(p => [
-                p.quotationCode,
-                p.isUrgent ? 'مستعجل' : 'عادي',
-                p.projectName,
-                p.location || '',
-                p.locationDetails || '',
-                (p.workTypes || []).map(w => (p.isItemized && p.itemPrices && p.itemPrices[w] > 0) ? `${w} (${formatKWD(p.itemPrices[w])} KWD)` : w).join(' / '),
-                (p.managers || []).join(' / '),
-                p.assignedDate || '',
-                (p.contacts || []).map(c => `${c.name}: ${c.phone}`).join(' | '),
-                p.email || '',
-                p.submissionDate || '',
-                p.currentAmount || 0,
-                p.status,
-                p.status === 'مرسي' ? (p.contractStage || '') : '',
-                p.status === 'مرسي' ? (p.contractNumber || '') : '',
-                p.status === 'مرسي' ? (p.contractDetails || '') : '',
-                p.cancelReason || '',
-                p.priceHistory ? Math.max(0, p.priceHistory.length - 1) : 0,
-                p.createdBy || 'م. أمير',
-                p.lastUpdated || ''
+            const headers = ['كود المشروع', 'مستعجل', 'اسم المشروع', 'الموقع', 'تفاصيل الموقع', 'نوع الأعمال', 'تسعير مفصل للبنود', 'المسؤول', 'تاريخ استلام المسؤول', 'أشخاص التواصل', 'البريد الإلكتروني', 'تاريخ تقديم العرض', 'السعر الحالي (KWD)', 'الوضع', 'حالة العقد', 'رقم العقد', 'الموقف التنفيذي', 'تاريخ المباشرة', 'الإنجاز التقديري', 'تفاصيل العقد', 'سبب الإلغاء', 'تم التسجيل بواسطة', 'ملاحظات'];
+            const sortedForCsv = [...projects].sort(compareQuotationCodeDesc);
+            const rows = sortedForCsv.map(p => [
+                p.quotationCode, p.isUrgent ? 'نعم (مستعجل)' : 'عادي', p.projectName, p.location, p.locationDetails || '',
+                (p.workTypes || []).join(' - '), 
+                p.isItemized && p.itemPrices ? Object.entries(p.itemPrices).map(([k, v]) => `${k}: ${formatKWD(v)}`).join(' | ') : 'إجمالي موحد',
+                (p.managers || []).join(' - '), p.assignedDate || '',
+                (p.contacts || []).map(c => `${c.name} (${c.phone})`).join(' | '), p.email || '',
+                p.submissionDate || '', p.currentAmount || 0, p.status, 
+                p.contractStage || '', p.contractNumber || '', p.executionStatus || '',
+                p.executionStartDate || '', p.expectedCompletionDate || '', p.contractDetails || '',
+                p.cancelReason || '', p.createdBy || '', p.notes || ''
             ]);
-
-            let csvContent = "\uFEFF" + headers.join(",") + "\n";
-            rows.forEach(row => {
-                const escaped = row.map(cell => `"${String(cell).replace(/"/g, '""')}"`);
-                csvContent += escaped.join(",") + "\n";
-            });
-
+            const csvContent = '\uFEFF' + [headers, ...rows].map(e => e.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -3762,11 +4022,11 @@
             a.download = `AlRai_Engineering_Quotations_${new Date().toISOString().slice(0,10)}.csv`;
             a.click();
             URL.revokeObjectURL(url);
-            showToast('تم تصدير ملف Excel بنجاح', 'success');
+            showToast('تم تصدير ملف Excel (CSV) بنجاح', 'success');
         }
 
         function exportJSONBackup() {
-            const backupData = { company: "شركة الراي الهندسية لتشييد و تشطيب المباني", exportedAt: new Date().toISOString(), projects, kuwaitAreas, workTypes, savedManagers, pcRootPath };
+            const backupData = { company: "شركة الراي الهندسية لتشييد و تشطيب المباني", exportedAt: new Date().toISOString(), projects, kuwaitAreas, workTypes, savedManagers };
             const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -3789,22 +4049,18 @@
                         if (Array.isArray(data.kuwaitAreas)) kuwaitAreas = data.kuwaitAreas;
                         if (Array.isArray(data.workTypes)) workTypes = data.workTypes;
                         if (Array.isArray(data.savedManagers)) savedManagers = data.savedManagers;
-                        if (data.pcRootPath) {
-                            pcRootPath = data.pcRootPath;
-                            localStorage.setItem(STORAGE_KEYS.PC_ROOT_PATH, pcRootPath);
-                        }
                         saveAllToStorage();
                         populateYearFilter();
                         populateManagerFilter();
                         renderStatusFilterTabs();
                         renderProjects();
-                        showToast('تمت استعادة البيانات ومزامنتها سحابياً بنجاح', 'success');
-                        await logActivity('تعديل', `استعادة نسخة احتياطية (JSON) تحتوي على ${projects.length} مشروع`);
+                        showToast('تمت استعادة النسخة الاحتياطية بنجاح!', 'success');
+                        await logActivity('تعديل', 'استعادة نسخة احتياطية (JSON) ومزامنتها سحابياً');
                     } else {
-                        showToast('ملف النسخة الاحتياطية غير صالح', 'error');
+                        showToast('ملف النسخة الاحتياطية غير صالح!', 'error');
                     }
                 } catch (err) {
-                    showToast('حدث خطأ أثناء قراءة الملف', 'error');
+                    showToast('حدث خطأ أثناء قراءة الملف!', 'error');
                 }
             };
             reader.readAsText(file);
