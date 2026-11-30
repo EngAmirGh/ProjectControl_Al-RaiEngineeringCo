@@ -169,10 +169,17 @@
             animation: superBadgeFlash 0.9s infinite ease-in-out;
         }
 
-        /* أنماط الطباعة الاحترافية بدون تكرار صفحات إجباري */
+        /* أنماط الطباعة الاحترافية بدون تكرار صفحات إجباري وإخفاء ترويسة/تذييل الرابط */
         @media print {
             @page {
+                size: auto;
                 margin: 10mm;
+                @top-left { content: none; }
+                @top-center { content: none; }
+                @top-right { content: none; }
+                @bottom-left { content: none; }
+                @bottom-center { content: none; }
+                @bottom-right { content: none; }
             }
             html, body {
                 height: auto !important;
@@ -517,7 +524,7 @@
             <div class="flex flex-col lg:flex-row gap-3 justify-between">
                 <div class="relative flex-1">
                     <i class="fa-solid fa-magnifying-glass absolute right-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                    <input type="text" id="searchInput" oninput="renderProjects()" placeholder="ابحث بكود المشروع (QT/2026)، اسم المشروع، المنطقة، المسؤول، نوع العمل، أو رقم التواصل..." 
+                    <input type="text" id="searchInput" oninput="renderProjects()" placeholder="ابحث بكود المشروع (QT/2026)، اسم المشروع، المنطقة، المسؤول، حالة العقد، أو رقم التواصل..." 
                         class="w-full pr-11 pl-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none text-sm transition">
                 </div>
 
@@ -561,7 +568,7 @@
                                 <th class="py-3.5 px-4">المسؤول وتاريخ التكليف</th>
                                 <th class="py-3.5 px-4">مجلدات PC</th>
                                 <th class="py-3.5 px-4">إجمالي العرض (KWD)</th>
-                                <th class="py-3.5 px-4">الوضع والتنبيه</th>
+                                <th class="py-3.5 px-4">الوضع ومتابعة العقد</th>
                                 <th class="py-3.5 px-4">المُسجِّل والتحديث</th>
                                 <th class="py-3.5 px-4 text-center">إجراءات</th>
                             </tr>
@@ -908,6 +915,47 @@
                     </div>
                 </div>
 
+                <!-- قسم متابعة العقد والترسية (يظهر تلقائياً عند اختيار حالة "مرسي") -->
+                <div id="awardContractBox" class="hidden p-4 rounded-2xl bg-emerald-500/10 border-2 border-emerald-500/40 space-y-3.5 transition-all">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <span class="text-xs font-extrabold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-contract text-base"></i>
+                            <span>متابعة العقد وإجراءات ما بعد الترسية (وين وصلنا بالمشروع؟)</span>
+                        </span>
+                        <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">خاص بالمشاريع المرسية</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-emerald-800 dark:text-emerald-300 mb-1">مرحلة / حالة العقد الحالية</label>
+                            <select id="contractStage" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-emerald-400 dark:border-emerald-700 text-xs font-extrabold outline-none focus:border-emerald-500 cursor-pointer">
+                                <option value="بانتظار إرسال العقد">⏳ بانتظار إرسال العقد</option>
+                                <option value="تم استلام العقد">📥 تم استلام العقد (قيد المراجعة)</option>
+                                <option value="تم التأكيد من العقد">🧐 تم التأكيد من العقد والموافقة</option>
+                                <option value="تم الاتفاق والتوقيع">🤝 تم الاتفاق والتوقيع النهائي</option>
+                                <option value="تم استلام أمر المباشرة / الدفعة">🚀 تم استلام أمر المباشرة / الدفعة</option>
+                                <option value="مطلوب تعديل بنود بالعقد">📝 مطلوب تعديل بنود بالعقد</option>
+                                <option value="تم الرفض">❌ تم الرفض / عدم إتمام الاتفاق</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-emerald-800 dark:text-emerald-300 mb-1">رقم العقد / أمر الشراء (اختياري)</label>
+                            <input type="text" id="contractNumber" placeholder="مثال: CNT-2026-045 أو PO-112" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-emerald-400 dark:border-emerald-700 text-xs num-en font-bold outline-none focus:border-emerald-500">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-emerald-800 dark:text-emerald-300 mb-1">تاريخ تحديث مرحلة العقد</label>
+                            <input type="date" id="contractDate" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-emerald-400 dark:border-emerald-700 text-xs num-en font-bold outline-none focus:border-emerald-500">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-emerald-800 dark:text-emerald-300 mb-1">تفاصيل وموقف العقد الحالي (اكتب كل التفاصيل: تم استلامه من منو، ملاحظات التعديل، سبب الرفض...)</label>
+                        <textarea id="contractDetails" rows="2" placeholder="مثال: تم استلام مسودة العقد من العميل بتاريخ اليوم، وتمت مراجعتها والتأكيد عليها وبانتظار التوقيع النهائي..." class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-emerald-400 dark:border-emerald-700 text-sm outline-none focus:border-emerald-500"></textarea>
+                    </div>
+                </div>
+
                 <div id="cancelReasonBox" class="hidden p-4 rounded-2xl bg-rose-500/10 border-2 border-rose-500/40 space-y-2">
                     <label class="block text-xs font-extrabold text-rose-600 dark:text-rose-400">
                         <i class="fa-solid fa-triangle-exclamation ml-1"></i> سبب إلغاء المشروع (إلزامي عند اختيار ملغي) <span class="text-red-500">*</span>
@@ -1182,6 +1230,16 @@
             "ملغي": { label: "ملغي", badgeClass: "bg-slate-500/15 text-slate-600 dark:text-slate-400 border-slate-500/30", cardClass: "border-slate-200 dark:border-slate-800 opacity-80", icon: "fa-ban", alertMsg: "" }
         };
 
+        const CONTRACT_STAGE_STYLE = {
+            "بانتظار إرسال العقد": { box: "bg-amber-500/10 border-amber-500/30 text-amber-800 dark:text-amber-300", badge: "bg-amber-500/20 text-amber-700 dark:text-amber-300", icon: "fa-hourglass-half" },
+            "تم استلام العقد": { box: "bg-sky-500/10 border-sky-500/30 text-sky-800 dark:text-sky-300", badge: "bg-sky-500/20 text-sky-700 dark:text-sky-300", icon: "fa-file-import" },
+            "تم التأكيد من العقد": { box: "bg-indigo-500/10 border-indigo-500/30 text-indigo-800 dark:text-indigo-300", badge: "bg-indigo-500/20 text-indigo-700 dark:text-indigo-300", icon: "fa-file-circle-check" },
+            "تم الاتفاق والتوقيع": { box: "bg-emerald-500/15 border-emerald-500/40 text-emerald-800 dark:text-emerald-200", badge: "bg-emerald-600 text-white", icon: "fa-handshake" },
+            "تم استلام أمر المباشرة / الدفعة": { box: "bg-teal-500/15 border-teal-500/40 text-teal-800 dark:text-teal-200", badge: "bg-teal-600 text-white", icon: "fa-rocket" },
+            "مطلوب تعديل بنود بالعقد": { box: "bg-orange-500/10 border-orange-500/30 text-orange-800 dark:text-orange-300", badge: "bg-orange-500/20 text-orange-700 dark:text-orange-300", icon: "fa-pen-ruler" },
+            "تم الرفض": { box: "bg-rose-500/15 border-rose-500/40 text-rose-800 dark:text-rose-200", badge: "bg-rose-600 text-white", icon: "fa-circle-xmark" }
+        };
+
         const STORAGE_KEYS = {
             PROJECTS: 'alrai_eng_projects_v1',
             LOCATIONS: 'alrai_eng_locations_v1',
@@ -1205,6 +1263,11 @@
         let tempSelectedManagers = [];
         let tempContacts = [];
         let tempItemPrices = {};
+
+        function getCurrentPrinterName() {
+            if (currentUser && currentUser.displayName) return currentUser.displayName;
+            return 'المستخدم الحالي';
+        }
 
         // ============================================================
         // دالة ترتيب المشاريع من الكبير إلى الأصغر حسب الكود (QT/YYYY-XXX)
@@ -2168,6 +2231,7 @@
             document.getElementById('editProjectId').value = projectId || '';
             document.getElementById('addLocationBox').classList.add('hidden');
             document.getElementById('quickWorkTypeBox').classList.add('hidden');
+            document.getElementById('awardContractBox').classList.add('hidden');
             document.getElementById('cancelReasonBox').classList.add('hidden');
             document.getElementById('priceRevisionBox').classList.add('hidden');
             document.getElementById('locationDropdownResults').classList.add('hidden');
@@ -2222,6 +2286,12 @@
                 document.getElementById('cancelReason').value = p.cancelReason || '';
                 document.getElementById('projectNotes').value = p.notes || '';
 
+                // تعبئة بيانات العقد والترسية إن وجدت
+                document.getElementById('contractStage').value = p.contractStage || 'بانتظار إرسال العقد';
+                document.getElementById('contractNumber').value = p.contractNumber || '';
+                document.getElementById('contractDate').value = p.contractDate || new Date().toISOString().slice(0, 10);
+                document.getElementById('contractDetails').value = p.contractDetails || '';
+
                 handleStatusChange(p);
             } else {
                 document.getElementById('modalTitle').textContent = 'إضافة مشروع / عرض سعر جديد';
@@ -2231,6 +2301,10 @@
                 
                 const todayIso = new Date().toISOString().slice(0, 10);
                 document.getElementById('assignedDate').value = todayIso;
+                document.getElementById('contractDate').value = todayIso;
+                document.getElementById('contractStage').value = 'بانتظار إرسال العقد';
+                document.getElementById('contractNumber').value = '';
+                document.getElementById('contractDetails').value = '';
                 updateAssignedDatePreview();
 
                 tempSelectedManagers = currentUser ? [currentUser.displayName] : ['م. أمير'];
@@ -2399,10 +2473,20 @@
 
         function handleStatusChange(existingProject = null) {
             const status = document.getElementById('projectStatus').value;
+            const awardBox = document.getElementById('awardContractBox');
             const cancelBox = document.getElementById('cancelReasonBox');
             const revisionBox = document.getElementById('priceRevisionBox');
             const cancelInput = document.getElementById('cancelReason');
             const priceLabel = document.getElementById('priceFieldLabel');
+
+            if (status === 'مرسي') {
+                awardBox.classList.remove('hidden');
+                if (!document.getElementById('contractDate').value) {
+                    document.getElementById('contractDate').value = new Date().toISOString().slice(0, 10);
+                }
+            } else {
+                awardBox.classList.add('hidden');
+            }
 
             if (status === 'ملغي') {
                 cancelBox.classList.remove('hidden');
@@ -2481,6 +2565,12 @@
             const cancelReason = document.getElementById('cancelReason').value.trim();
             const notes = document.getElementById('projectNotes').value.trim();
 
+            // بيانات العقد للمشاريع المرسية
+            const contractStage = status === 'مرسي' ? document.getElementById('contractStage').value : '';
+            const contractNumber = status === 'مرسي' ? document.getElementById('contractNumber').value.trim() : '';
+            const contractDate = status === 'مرسي' ? document.getElementById('contractDate').value : '';
+            const contractDetails = status === 'مرسي' ? document.getElementById('contractDetails').value.trim() : '';
+
             if (status === 'ملغي' && !cancelReason) {
                 showToast('يرجى كتابة سبب إلغاء المشروع!', 'error');
                 document.getElementById('cancelReason').focus();
@@ -2537,6 +2627,10 @@
                     currentAmount: finalCurrentAmount,
                     priceHistory,
                     status,
+                    contractStage,
+                    contractNumber,
+                    contractDate,
+                    contractDetails,
                     cancelReason: status === 'ملغي' ? cancelReason : '',
                     notes,
                     lastUpdated: nowIso,
@@ -2547,7 +2641,8 @@
 
                 showToast(`تم تحديث بيانات المشروع ${quotationCode} بنجاح`, 'success');
                 const statusChangedNote = oldProj.status !== status ? ` (وتغيير الحالة من "${oldProj.status}" إلى "${status}")` : '';
-                await logActivity('تعديل', `تعديل بيانات المشروع (${quotationCode} - ${projectName})${statusChangedNote}`);
+                const contractLogNote = status === 'مرسي' && contractStage ? ` | مرحلة العقد: ${contractStage}` : '';
+                await logActivity('تعديل', `تعديل بيانات المشروع (${quotationCode} - ${projectName})${statusChangedNote}${contractLogNote}`);
             } else {
                 let initialAmount = baseAmountVal !== '' ? parseFloat(baseAmountVal) : 0;
                 let priceHistory = [];
@@ -2580,6 +2675,10 @@
                     currentAmount: initialAmount,
                     priceHistory,
                     status,
+                    contractStage,
+                    contractNumber,
+                    contractDate,
+                    contractDetails,
                     cancelReason: status === 'ملغي' ? cancelReason : '',
                     notes,
                     createdAt: nowIso,
@@ -2591,7 +2690,8 @@
 
                 projects.unshift(newProject);
                 showToast(`تم حفظ المشروع الجديد ${quotationCode}`, 'success');
-                await logActivity('إضافة', `إضافة مشروع جديد (${quotationCode} - ${projectName}) في منطقة ${location} بحالة "${status}"`);
+                const contractLogNote = status === 'مرسي' && contractStage ? ` | مرحلة العقد: ${contractStage}` : '';
+                await logActivity('إضافة', `إضافة مشروع جديد (${quotationCode} - ${projectName}) في منطقة ${location} بحالة "${status}"${contractLogNote}`);
             }
 
             saveAllToStorage();
@@ -2798,7 +2898,12 @@
                 }
 
                 if (search) {
-                    const haystack = [p.quotationCode, p.projectName, p.location, p.locationDetails, p.createdBy, ...(p.workTypes || []), ...(p.managers || []), ...(p.contacts || []).map(c => `${c.name} ${c.phone}`), p.email, p.status].join(' ').toLowerCase();
+                    const haystack = [
+                        p.quotationCode, p.projectName, p.location, p.locationDetails, p.createdBy,
+                        p.contractStage || '', p.contractNumber || '', p.contractDetails || '',
+                        ...(p.workTypes || []), ...(p.managers || []),
+                        ...(p.contacts || []).map(c => `${c.name} ${c.phone}`), p.email, p.status
+                    ].join(' ').toLowerCase();
                     if (!haystack.includes(search)) return false;
                 }
 
@@ -2831,6 +2936,32 @@
             }
         }
 
+        function buildContractAwardCardBlock(p) {
+            if (p.status !== 'مرسي') return '';
+            const stage = p.contractStage || 'بانتظار إرسال العقد';
+            const style = CONTRACT_STAGE_STYLE[stage] || CONTRACT_STAGE_STYLE['بانتظار إرسال العقد'];
+            return `
+                <div class="p-3 rounded-xl border ${style.box} space-y-1.5 text-xs">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <span class="font-extrabold flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-contract"></i>
+                            <span>متابعة العقد:</span>
+                        </span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold inline-flex items-center gap-1 ${style.badge}">
+                            <i class="fa-solid ${style.icon}"></i>
+                            <span>${stage}</span>
+                        </span>
+                    </div>
+                    ${(p.contractNumber || p.contractDate) ? `
+                    <div class="flex items-center justify-between text-[11px] opacity-90 pt-1 border-t border-current/15">
+                        ${p.contractNumber ? `<span>رقم العقد: <strong class="num-en">${p.contractNumber}</strong></span>` : '<span></span>'}
+                        ${p.contractDate ? `<span class="num-en">${p.contractDate}</span>` : ''}
+                    </div>` : ''}
+                    ${p.contractDetails ? `<p class="text-[11px] leading-relaxed pt-1 border-t border-current/15">${p.contractDetails}</p>` : ''}
+                </div>
+            `;
+        }
+
         function renderCardsView(list, container) {
             container.innerHTML = list.map(p => {
                 const st = STATUS_CONFIG[p.status] || STATUS_CONFIG['جديد'];
@@ -2860,6 +2991,8 @@
                                 ${p.locationDetails ? `<span>(${p.locationDetails})</span>` : ''}
                             </p>
                         </div>
+
+                        ${buildContractAwardCardBlock(p)}
 
                         <div class="flex items-center gap-2 pt-1">
                             <button onclick="openCompanyFolder('${p.projectName.replace(/'/g, "\\'")}')" class="w-full py-2 px-3 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-500/30 font-bold text-xs flex items-center justify-between transition cursor-pointer" title="اختر مجلد المشروع من الكمبيوتر يدوياً">
@@ -2947,6 +3080,9 @@
                 const hasRevisions = p.priceHistory && p.priceHistory.length > 1;
                 const creatorNameDisplay = p.createdBy || 'م. أمير';
 
+                const contractStage = p.contractStage || 'بانتظار إرسال العقد';
+                const contractStyle = CONTRACT_STAGE_STYLE[contractStage] || CONTRACT_STAGE_STYLE['بانتظار إرسال العقد'];
+
                 return `
                 <tr class="${rowHighlight} transition">
                     <td class="py-3.5 px-4 whitespace-nowrap">
@@ -2979,8 +3115,18 @@
                         <div class="font-black num-en text-slate-900 dark:text-white">${p.currentAmount > 0 ? formatKWD(p.currentAmount) : '-'}</div>
                         ${hasRevisions ? `<div class="text-[10px] text-purple-500 font-bold">محدث (${p.priceHistory.length - 1})</div>` : ''}
                     </td>
-                    <td class="py-3.5 px-4 whitespace-nowrap">
-                        <span class="px-2.5 py-1 rounded-full text-xs font-extrabold border inline-flex items-center gap-1.5 ${st.badgeClass}"><i class="fa-solid ${st.icon}"></i><span>${p.status}</span></span>
+                    <td class="py-3.5 px-4">
+                        <span class="px-2.5 py-1 rounded-full text-xs font-extrabold border inline-flex items-center gap-1.5 whitespace-nowrap ${st.badgeClass}"><i class="fa-solid ${st.icon}"></i><span>${p.status}</span></span>
+                        ${p.status === 'مرسي' ? `
+                            <div class="mt-1.5 space-y-0.5 max-w-[230px]">
+                                <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold inline-flex items-center gap-1 ${contractStyle.badge}">
+                                    <i class="fa-solid ${contractStyle.icon}"></i>
+                                    <span>${contractStage}</span>
+                                </span>
+                                ${p.contractNumber ? `<div class="text-[10px] font-bold text-slate-600 dark:text-slate-300">عقد: <span class="num-en">${p.contractNumber}</span></div>` : ''}
+                                ${p.contractDetails ? `<div class="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2" title="${p.contractDetails}">${p.contractDetails}</div>` : ''}
+                            </div>
+                        ` : ''}
                         ${p.status === 'ملغي' && p.cancelReason ? `<div class="text-[11px] text-rose-500 mt-1 max-w-[160px] truncate" title="${p.cancelReason}">${p.cancelReason}</div>` : ''}
                     </td>
                     <td class="py-3.5 px-4 whitespace-nowrap text-xs">
@@ -3006,7 +3152,11 @@
             const st = STATUS_CONFIG[p.status] || STATUS_CONFIG['جديد'];
             const printArea = document.getElementById('printArea');
             const creatorNameDisplay = p.createdBy || 'م. أمير';
+            const printerNameDisplay = getCurrentPrinterName();
             const companyFolder = getCompanyFolderPath(p.projectName);
+
+            const contractStage = p.contractStage || 'بانتظار إرسال العقد';
+            const contractStyle = CONTRACT_STAGE_STYLE[contractStage] || CONTRACT_STAGE_STYLE['بانتظار إرسال العقد'];
 
             printArea.innerHTML = `
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b-2 border-sky-600">
@@ -3031,6 +3181,25 @@
                     <div><span class="text-xs text-slate-400 block">تاريخ تقديم العرض</span><span class="text-sm font-bold num-en text-slate-800 dark:text-slate-200">${p.submissionDate || 'لم يُحدد بعد'}</span></div>
                 </div>
 
+                ${p.status === 'مرسي' ? `
+                <div class="p-4 rounded-2xl border-2 ${contractStyle.box} space-y-2.5">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <h4 class="text-xs font-extrabold flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-contract text-base"></i>
+                            <span>بيانات العقد ومتابعة ما بعد الترسية</span>
+                        </h4>
+                        <span class="px-3 py-1 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 ${contractStyle.badge}">
+                            <i class="fa-solid ${contractStyle.icon}"></i>
+                            <span>${contractStage}</span>
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1 border-t border-current/15">
+                        <div>رقم العقد / أمر الشراء: <strong class="num-en">${p.contractNumber || 'غير مسجل'}</strong></div>
+                        <div>تاريخ تحديث العقد: <strong class="num-en">${p.contractDate || 'غير محدد'}</strong></div>
+                    </div>
+                    ${p.contractDetails ? `<div class="text-xs pt-1 border-t border-current/15 leading-relaxed"><strong>التفاصيل والموقف الحالي:</strong> ${p.contractDetails}</div>` : ''}
+                </div>` : ''}
+
                 <div class="p-4 rounded-2xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-between gap-3">
                     <div class="flex items-center gap-3">
                         <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center text-lg"><i class="fa-solid fa-folder-tree"></i></div>
@@ -3039,7 +3208,7 @@
                             <span class="num-en text-xs font-semibold text-slate-700 dark:text-slate-300">${companyFolder}</span>
                         </div>
                     </div>
-                    <button onclick="openCompanyFolder('${p.projectName.replace(/'/g, "\\'")}')" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow transition cursor-pointer shrink-0">
+                    <button onclick="openCompanyFolder('${p.projectName.replace(/'/g, "\\'")}')" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow transition cursor-pointer shrink-0 no-print">
                         <i class="fa-solid fa-folder-open ml-1"></i> اختر المجلد يدوياً
                     </button>
                 </div>
@@ -3114,6 +3283,7 @@
 
                 <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 pt-2 border-t border-slate-200 dark:border-slate-800">
                     <span>تم التسجيل بواسطة: <strong class="text-emerald-600 dark:text-emerald-400">${creatorNameDisplay}</strong></span>
+                    <span>طبع بواسطة: <strong class="text-sky-700 dark:text-sky-400">${printerNameDisplay}</strong></span>
                     <span>تاريخ الإنشاء: <span class="num-en">${p.createdAt || ''}</span></span>
                     <span>آخر تحديث: <span class="num-en">${p.lastUpdated || ''}</span></span>
                 </div>`;
@@ -3140,7 +3310,7 @@
             { key: 'قيد التسعير', label: 'قيد التسعير', reportTitle: 'تقرير المشاريع قيد التسعير', icon: 'fa-calculator' },
             { key: 'تم تقديم العرض', label: 'تم تقديم العرض', reportTitle: 'تقرير عروض الأسعار المقدمة', icon: 'fa-paper-plane' },
             { key: 'تحديث عرض السعر', label: 'تحديث عرض السعر', reportTitle: 'تقرير عروض الأسعار المحدثة', icon: 'fa-code-branch' },
-            { key: 'مرسي', label: 'مرسي', reportTitle: 'تقرير المشاريع المرسية', icon: 'fa-trophy' },
+            { key: 'مرسي', label: 'مرسي', reportTitle: 'تقرير المشاريع المرسية وحالة العقود', icon: 'fa-trophy' },
             { key: 'ملغي', label: 'ملغي', reportTitle: 'تقرير المشاريع الملغاة', icon: 'fa-ban' }
         ];
 
@@ -3307,6 +3477,7 @@
             const listToPrint = getProjectsForPrintFilter(currentPrintFilter);
             const printArea = document.getElementById('allProjectsPrintArea');
             const descriptor = buildPrintHeaderDescriptor();
+            const printerNameDisplay = getCurrentPrinterName();
 
             document.getElementById('printFilterCountLabel').textContent = `عدد المشاريع المختارة: ${listToPrint.length}`;
             document.getElementById('printActionBtnText').textContent = `طباعة / PDF (${listToPrint.length})`;
@@ -3317,6 +3488,7 @@
                         <i class="fa-solid fa-folder-open text-4xl text-slate-300"></i>
                         <p class="font-bold text-base text-slate-700">لا توجد مشاريع مطابقة لخيارات الطباعة المحددة</p>
                         <p class="text-xs">${descriptor}</p>
+                        <p class="text-xs text-slate-400 pt-2">طبع بواسطة: <strong class="text-slate-700">${printerNameDisplay}</strong></p>
                     </div>
                 `;
                 return;
@@ -3350,7 +3522,7 @@
                                 <th class="p-2.5">نوع الأعمال</th>
                                 <th class="p-2.5">المسؤول وتاريخ الاستلام</th>
                                 <th class="p-2.5">القيمة (KWD)</th>
-                                <th class="p-2.5">الوضع الحالي</th>
+                                <th class="p-2.5">الوضع وتفاصيل العقد</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-200">
@@ -3375,16 +3547,23 @@
                                         <div class="text-[10px] num-en text-slate-500">${p.assignedDate || ''}</div>
                                     </td>
                                     <td class="p-2.5 font-black num-en text-slate-900">${p.currentAmount > 0 ? formatKWD(p.currentAmount) : '-'}</td>
-                                    <td class="p-2.5"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-200 text-slate-800">${p.status}</span></td>
+                                    <td class="p-2.5">
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-200 text-slate-800">${p.status}</span>
+                                        ${p.status === 'مرسي' ? `<div class="text-[10px] font-bold text-emerald-700 mt-1">${p.contractStage || 'بانتظار إرسال العقد'}${p.contractNumber ? ` (${p.contractNumber})` : ''}</div>` : ''}
+                                        ${p.status === 'مرسي' && p.contractDetails ? `<div class="text-[10px] text-slate-500 mt-0.5">${p.contractDetails}</div>` : ''}
+                                    </td>
                                 </tr>
                             `).join('')}
                         </tbody>
                     </table>
                 </div>
 
-                <div class="mt-6 pt-4 border-t border-slate-300 flex items-center justify-between font-bold text-sm">
-                    <span>إجمالي قيمة العروض في هذا التقرير:</span>
-                    <span class="num-en text-sky-700 text-base">${formatKWD(totalSum)} KWD</span>
+                <div class="mt-6 pt-4 border-t border-slate-300 flex flex-wrap items-center justify-between gap-2 font-bold text-sm">
+                    <span>طبع بواسطة: <strong class="text-sky-700">${printerNameDisplay}</strong></span>
+                    <div>
+                        <span>إجمالي قيمة العروض في هذا التقرير:</span>
+                        <span class="num-en text-sky-700 text-base mr-1">${formatKWD(totalSum)} KWD</span>
+                    </div>
                 </div>
             `;
         }
@@ -3400,12 +3579,14 @@
                 `*شركة الراي الهندسية لتشييد و تشطيب المباني*`,
                 `📋 *${descriptor}* (${listToPrint.length} مشروع)`,
                 `📅 التاريخ: ${new Date().toLocaleDateString('en-GB')}`,
+                `🖨️ طبع بواسطة: ${getCurrentPrinterName()}`,
                 `━━━━━━━━━━━━━━`
             ];
             listToPrint.forEach((p, idx) => {
                 const urgentTag = p.isUrgent ? ' 🔥[مستعجل]' : '';
                 const amountTag = p.currentAmount > 0 ? ` | 💰 ${formatKWD(p.currentAmount)} KWD` : '';
-                lines.push(`${idx + 1}. *${p.quotationCode}*${urgentTag} - ${p.projectName} (${p.location || '-'}) | الحالة: ${p.status}${amountTag}`);
+                const contractTag = p.status === 'مرسي' && p.contractStage ? ` | 📄 العقد: ${p.contractStage}` : '';
+                lines.push(`${idx + 1}. *${p.quotationCode}*${urgentTag} - ${p.projectName} (${p.location || '-'}) | الحالة: ${p.status}${contractTag}${amountTag}`);
             });
 
             const textSummary = lines.join('\n');
@@ -3530,7 +3711,7 @@
                 return;
             }
 
-            const headers = ['كود المشروع', 'الأولوية', 'اسم المشروع', 'الموقع', 'تفاصيل الموقع', 'نوع الأعمال وتفصيل الأسعار', 'المسؤول عن المشروع', 'تاريخ الاستلام', 'جهات التواصل والأرقام', 'البريد الإلكتروني', 'تاريخ تقديم العرض', 'قيمة العرض الإجمالية (KWD)', 'وضع المشروع', 'سبب الإلغاء', 'عدد تحديثات السعر', 'بواسطة', 'آخر تحديث'];
+            const headers = ['كود المشروع', 'الأولوية', 'اسم المشروع', 'الموقع', 'تفاصيل الموقع', 'نوع الأعمال وتفصيل الأسعار', 'المسؤول عن المشروع', 'تاريخ الاستلام', 'جهات التواصل والأرقام', 'البريد الإلكتروني', 'تاريخ تقديم العرض', 'قيمة العرض الإجمالية (KWD)', 'وضع المشروع', 'حالة العقد (للمرسي)', 'رقم العقد', 'تفاصيل العقد', 'سبب الإلغاء', 'عدد تحديثات السعر', 'بواسطة', 'آخر تحديث'];
             const rows = [...projects].sort(compareQuotationCodeDesc).map(p => [
                 p.quotationCode,
                 p.isUrgent ? 'مستعجل' : 'عادي',
@@ -3545,6 +3726,9 @@
                 p.submissionDate || '',
                 p.currentAmount || 0,
                 p.status,
+                p.status === 'مرسي' ? (p.contractStage || '') : '',
+                p.status === 'مرسي' ? (p.contractNumber || '') : '',
+                p.status === 'مرسي' ? (p.contractDetails || '') : '',
                 p.cancelReason || '',
                 p.priceHistory ? Math.max(0, p.priceHistory.length - 1) : 0,
                 p.createdBy || 'م. أمير',
