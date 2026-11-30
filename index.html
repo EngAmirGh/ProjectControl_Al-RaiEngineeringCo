@@ -169,17 +169,16 @@
             animation: superBadgeFlash 0.9s infinite ease-in-out;
         }
 
-        /* أنماط الطباعة الاحترافية بدون تكرار صفحات إجباري وإخفاء ترويسة/تذييل الرابط */
+        /* إخفاء تذييل الطباعة في الشاشة العادية */
+        .print-printed-by-footer {
+            display: none;
+        }
+
+        /* أنماط الطباعة الاحترافية بدون تكرار صفحات إجباري وبدون رابط الويبسايت */
         @media print {
             @page {
                 size: auto;
                 margin: 10mm;
-                @top-left { content: none; }
-                @top-center { content: none; }
-                @top-right { content: none; }
-                @bottom-left { content: none; }
-                @bottom-center { content: none; }
-                @bottom-right { content: none; }
             }
             html, body {
                 height: auto !important;
@@ -236,6 +235,17 @@
             tr {
                 page-break-inside: avoid;
                 page-break-after: auto;
+            }
+            .print-printed-by-footer {
+                display: flex !important;
+                align-items: center;
+                justify-content: space-between;
+                margin-top: 18px;
+                padding-top: 10px;
+                border-top: 1px solid #cbd5e1;
+                font-size: 11px;
+                font-weight: 700;
+                color: #334155;
             }
         }
     </style>
@@ -1263,11 +1273,6 @@
         let tempSelectedManagers = [];
         let tempContacts = [];
         let tempItemPrices = {};
-
-        function getCurrentPrinterName() {
-            if (currentUser && currentUser.displayName) return currentUser.displayName;
-            return 'المستخدم الحالي';
-        }
 
         // ============================================================
         // دالة ترتيب المشاريع من الكبير إلى الأصغر حسب الكود (QT/YYYY-XXX)
@@ -3144,6 +3149,20 @@
             }).join('');
         }
 
+        function getPrintedByName() {
+            return (currentUser && currentUser.displayName) ? currentUser.displayName : 'م. أمير';
+        }
+
+        function buildPrintedByFooter() {
+            const printedBy = getPrintedByName();
+            return `
+                <div class="print-printed-by-footer">
+                    <span>تمت الطباعة بواسطة: <strong>${printedBy}</strong></span>
+                    <span class="num-en">${new Date().toLocaleDateString('en-GB')}</span>
+                </div>
+            `;
+        }
+
         function openDetailsModal(projectId) {
             const p = projects.find(item => item.id === projectId);
             if (!p) return;
@@ -3152,7 +3171,6 @@
             const st = STATUS_CONFIG[p.status] || STATUS_CONFIG['جديد'];
             const printArea = document.getElementById('printArea');
             const creatorNameDisplay = p.createdBy || 'م. أمير';
-            const printerNameDisplay = getCurrentPrinterName();
             const companyFolder = getCompanyFolderPath(p.projectName);
 
             const contractStage = p.contractStage || 'بانتظار إرسال العقد';
@@ -3283,10 +3301,10 @@
 
                 <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 pt-2 border-t border-slate-200 dark:border-slate-800">
                     <span>تم التسجيل بواسطة: <strong class="text-emerald-600 dark:text-emerald-400">${creatorNameDisplay}</strong></span>
-                    <span>طبع بواسطة: <strong class="text-sky-700 dark:text-sky-400">${printerNameDisplay}</strong></span>
                     <span>تاريخ الإنشاء: <span class="num-en">${p.createdAt || ''}</span></span>
                     <span>آخر تحديث: <span class="num-en">${p.lastUpdated || ''}</span></span>
-                </div>`;
+                </div>
+                ${buildPrintedByFooter()}`;
 
             document.getElementById('detailsModal').classList.remove('hidden');
         }
@@ -3477,7 +3495,6 @@
             const listToPrint = getProjectsForPrintFilter(currentPrintFilter);
             const printArea = document.getElementById('allProjectsPrintArea');
             const descriptor = buildPrintHeaderDescriptor();
-            const printerNameDisplay = getCurrentPrinterName();
 
             document.getElementById('printFilterCountLabel').textContent = `عدد المشاريع المختارة: ${listToPrint.length}`;
             document.getElementById('printActionBtnText').textContent = `طباعة / PDF (${listToPrint.length})`;
@@ -3488,8 +3505,8 @@
                         <i class="fa-solid fa-folder-open text-4xl text-slate-300"></i>
                         <p class="font-bold text-base text-slate-700">لا توجد مشاريع مطابقة لخيارات الطباعة المحددة</p>
                         <p class="text-xs">${descriptor}</p>
-                        <p class="text-xs text-slate-400 pt-2">طبع بواسطة: <strong class="text-slate-700">${printerNameDisplay}</strong></p>
                     </div>
+                    ${buildPrintedByFooter()}
                 `;
                 return;
             }
@@ -3558,13 +3575,11 @@
                     </table>
                 </div>
 
-                <div class="mt-6 pt-4 border-t border-slate-300 flex flex-wrap items-center justify-between gap-2 font-bold text-sm">
-                    <span>طبع بواسطة: <strong class="text-sky-700">${printerNameDisplay}</strong></span>
-                    <div>
-                        <span>إجمالي قيمة العروض في هذا التقرير:</span>
-                        <span class="num-en text-sky-700 text-base mr-1">${formatKWD(totalSum)} KWD</span>
-                    </div>
+                <div class="mt-6 pt-4 border-t border-slate-300 flex items-center justify-between font-bold text-sm">
+                    <span>إجمالي قيمة العروض في هذا التقرير:</span>
+                    <span class="num-en text-sky-700 text-base">${formatKWD(totalSum)} KWD</span>
                 </div>
+                ${buildPrintedByFooter()}
             `;
         }
 
@@ -3579,7 +3594,6 @@
                 `*شركة الراي الهندسية لتشييد و تشطيب المباني*`,
                 `📋 *${descriptor}* (${listToPrint.length} مشروع)`,
                 `📅 التاريخ: ${new Date().toLocaleDateString('en-GB')}`,
-                `🖨️ طبع بواسطة: ${getCurrentPrinterName()}`,
                 `━━━━━━━━━━━━━━`
             ];
             listToPrint.forEach((p, idx) => {
