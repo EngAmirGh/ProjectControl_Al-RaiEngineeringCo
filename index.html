@@ -169,37 +169,66 @@
             animation: superBadgeFlash 0.9s infinite ease-in-out;
         }
 
-        /* أنماط الطباعة الاحترافية */
+        /* أنماط الطباعة الاحترافية بدون تكرار صفحات إجباري */
         @media print {
-            body * {
-                visibility: hidden;
+            @page {
+                margin: 10mm;
             }
-            #printArea, #printArea * {
-                visibility: visible;
+            html, body {
+                height: auto !important;
+                min-height: 0 !important;
+                overflow: visible !important;
+                background: #ffffff !important;
+                color: #000000 !important;
             }
-            #printArea {
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: 100%;
-                background: white !important;
-                color: black !important;
-                padding: 20px;
+            body > :not(#detailsModal):not(#allProjectsPrintModal) {
+                display: none !important;
             }
-            #allProjectsPrintArea, #allProjectsPrintArea * {
-                visibility: visible;
+            #detailsModal:not(.hidden),
+            #allProjectsPrintModal:not(.hidden) {
+                position: static !important;
+                display: block !important;
+                overflow: visible !important;
+                background: #ffffff !important;
+                padding: 0 !important;
+                margin: 0 !important;
             }
-            #allProjectsPrintArea {
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: 100%;
-                background: white !important;
-                color: black !important;
-                padding: 20px;
+            #detailsModal.hidden,
+            #allProjectsPrintModal.hidden {
+                display: none !important;
+            }
+            #detailsModal > div,
+            #allProjectsPrintModal > div {
+                position: static !important;
+                max-width: 100% !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+                border-radius: 0 !important;
+                background: #ffffff !important;
+                overflow: visible !important;
+            }
+            #printArea, #allProjectsPrintArea {
+                position: static !important;
+                width: 100% !important;
+                height: auto !important;
+                overflow: visible !important;
+                background: #ffffff !important;
+                color: #000000 !important;
+                padding: 0 !important;
+                margin: 0 !important;
             }
             .no-print {
                 display: none !important;
+            }
+            table {
+                page-break-inside: auto;
+            }
+            tr {
+                page-break-inside: avoid;
+                page-break-after: auto;
             }
         }
     </style>
@@ -257,11 +286,11 @@
                 <div id="officeStaffNameBox" class="hidden p-4 rounded-2xl bg-amber-500/10 border-2 border-amber-500/40 space-y-2 transition-all">
                     <label class="block text-xs font-extrabold text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
                         <i class="fa-solid fa-id-badge"></i>
-                        <span>اسم الموظف الشخصي (إلزامي لحساب المكتب) <span class="text-red-500">*</span></span>
+                        <span>اسم الموظف الشخصي (اختياري / تعريفي لحساب المكتب)</span>
                     </label>
                     <input type="text" id="loginStaffPersonalName" autocomplete="off" placeholder="اكتب اسمك الأول (مثلاً: سارة / أحمد)..." 
                         class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-amber-400 text-sm font-bold outline-none focus:border-amber-500">
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400">سيظهر اسمك في النظام وسجل الحركات كـ: <strong class="text-amber-600 dark:text-amber-400">موظف المكتب (اسمك)</strong></p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">سيظهر اسمك في النظام كـ: <strong class="text-amber-600 dark:text-amber-400">موظف المكتب (اسمك)</strong></p>
                 </div>
 
                 <button type="submit" id="loginSubmitBtn" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-extrabold text-sm shadow-lg shadow-sky-500/25 transition-all active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer">
@@ -335,7 +364,7 @@
                         <span class="hidden sm:inline">سجل الحركات</span>
                     </button>
 
-                    <button onclick="openAllProjectsPrintModal()" class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-sm transition-all cursor-pointer" title="طباعة أو تصدير PDF حسب التصنيف">
+                    <button onclick="openAllProjectsPrintModal()" class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-sm transition-all cursor-pointer" title="طباعة أو تصدير PDF حسب المسؤول / أسبوعي / شهري / التصنيف">
                         <i class="fa-solid fa-print text-sky-500"></i>
                         <span class="hidden sm:inline">طباعة / PDF</span>
                     </button>
@@ -949,7 +978,7 @@
         </div>
     </div>
 
-    <!-- نافذة طباعة / إرسال PDF مع خيارات التصفية الذكية -->
+    <!-- نافذة طباعة / إرسال PDF مع خيارات المسؤول والأسبوعي والشهري والتصنيف -->
     <div id="allProjectsPrintModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm overflow-y-auto p-3 sm:p-6">
         <div class="max-w-5xl mx-auto bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden my-4">
             <div class="px-6 py-4 bg-slate-800 text-white flex flex-wrap items-center justify-between gap-3 no-print">
@@ -972,11 +1001,41 @@
                 </div>
             </div>
 
-            <div class="px-6 py-3.5 bg-slate-100 dark:bg-slate-800/90 border-b border-slate-200 dark:border-slate-700 no-print space-y-2">
-                <div class="flex items-center justify-between text-xs font-bold text-slate-600 dark:text-slate-300">
-                    <span><i class="fa-solid fa-filter text-sky-500 ml-1"></i> اختر الفئة المطلوب طباعتها أو حفظها كملف PDF للإرسال:</span>
+            <div class="px-6 py-3.5 bg-slate-100 dark:bg-slate-800/90 border-b border-slate-200 dark:border-slate-700 no-print space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-bold text-slate-600 dark:text-slate-300">
+                    <span><i class="fa-solid fa-filter text-sky-500 ml-1"></i> اختر المسؤول، الفترة (أسبوعي / شهري / الكل)، أو الحالة للطباعة:</span>
                     <span id="printFilterCountLabel" class="text-sky-600 dark:text-sky-400"></span>
                 </div>
+
+                <!-- خيارات المسؤول + الفترة الزمنية (أسبوعي / شهري) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">
+                            <i class="fa-solid fa-user-tie text-sky-500 ml-1"></i> طباعة حسب المسؤول (أو الكل):
+                        </label>
+                        <select id="printManagerSelect" onchange="onPrintControlsChange()" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold outline-none focus:border-sky-500 cursor-pointer">
+                            <option value="ALL">الكل (جميع المسؤولين)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">
+                            <i class="fa-solid fa-calendar-week text-indigo-500 ml-1"></i> نطاق الطباعة الزمني:
+                        </label>
+                        <div class="grid grid-cols-3 gap-1.5 bg-slate-200/80 dark:bg-slate-900 p-1 rounded-xl">
+                            <button type="button" id="printPeriod_ALL" onclick="setPrintPeriod('ALL')" class="py-1.5 px-2 rounded-lg text-[11px] font-extrabold transition cursor-pointer bg-sky-600 text-white shadow-sm">
+                                الكل
+                            </button>
+                            <button type="button" id="printPeriod_WEEKLY" onclick="setPrintPeriod('WEEKLY')" class="py-1.5 px-2 rounded-lg text-[11px] font-extrabold transition cursor-pointer text-slate-700 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-800">
+                                أسبوعي (7 أيام)
+                            </button>
+                            <button type="button" id="printPeriod_MONTHLY" onclick="setPrintPeriod('MONTHLY')" class="py-1.5 px-2 rounded-lg text-[11px] font-extrabold transition cursor-pointer text-slate-700 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-800">
+                                شهري (30 يوم)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
                 <div id="printFilterButtonsContainer" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
             </div>
 
@@ -1141,10 +1200,46 @@
         
         let currentFilterStatus = 'ALL';
         let currentPrintFilter = 'ALL';
+        let currentPrintPeriod = 'ALL';
         let currentViewMode = localStorage.getItem(STORAGE_KEYS.VIEW_MODE) || 'cards';
         let tempSelectedManagers = [];
         let tempContacts = [];
         let tempItemPrices = {};
+
+        // ============================================================
+        // دالة ترتيب المشاريع من الكبير إلى الأصغر حسب الكود (QT/YYYY-XXX)
+        // ============================================================
+        function parseQuotationCodeParts(codeStr) {
+            const raw = String(codeStr || '').trim();
+            const match = raw.match(/(\d{4})\D+(\d+)/);
+            if (match) {
+                return {
+                    hasStructured: true,
+                    year: parseInt(match[1], 10),
+                    seq: parseInt(match[2], 10),
+                    raw
+                };
+            }
+            const numMatch = raw.match(/(\d+)/);
+            return {
+                hasStructured: false,
+                year: 0,
+                seq: numMatch ? parseInt(numMatch[1], 10) : 0,
+                raw
+            };
+        }
+
+        function compareQuotationCodeDesc(a, b) {
+            const pa = parseQuotationCodeParts(a.quotationCode);
+            const pb = parseQuotationCodeParts(b.quotationCode);
+            if (pa.hasStructured && pb.hasStructured) {
+                if (pb.year !== pa.year) return pb.year - pa.year;
+                if (pb.seq !== pa.seq) return pb.seq - pa.seq;
+            } else if (pa.seq !== pb.seq) {
+                return pb.seq - pa.seq;
+            }
+            return pb.raw.localeCompare(pa.raw, undefined, { numeric: true, sensitivity: 'base' });
+        }
 
         // ============================================================
         // 2. دوال ربط مجلدات الكمبيوتر واختيار المجلد يدوياً (Directory Picker)
@@ -1263,21 +1358,25 @@
         }
 
         // ============================================================
-        // 3. دوال الصلاحيات الكاملة (Alrai_Office + Admin) والتسجيل
+        // 3. دوال الصلاحيات الكاملة (بما في ذلك حساب limited باستثناء سجل الحركات)
         // ============================================================
+        function isLimitedUser() {
+            if (!currentUser) return false;
+            const roleLower = String(currentUser.role || '').trim().toLowerCase();
+            const userLower = String(currentUser.username || '').trim().toLowerCase();
+            return roleLower === 'limited' || userLower === 'limited';
+        }
+
+        function canViewActivityLogs() {
+            return Boolean(currentUser) && !isLimitedUser();
+        }
+
         function isAdminUser() {
-            return currentUser && (String(currentUser.role).toLowerCase() === 'admin' || String(currentUser.username).toLowerCase() === 'alrai_office');
+            return Boolean(currentUser);
         }
 
         function canFullEditProject(p) {
-            // منح الصلاحيات الكاملة للـ Admin و Alrai_Office وكذلك منشئ المشروع
-            if (!currentUser || !p) return false;
-            if (isAdminUser()) return true;
-            if (String(currentUser.username).toLowerCase() === 'alrai_office') return true;
-            if (p.createdByUsername && currentUser.username) {
-                return String(p.createdByUsername).toLowerCase() === String(currentUser.username).toLowerCase();
-            }
-            return p.createdBy === currentUser.displayName;
+            return Boolean(currentUser && p);
         }
 
         function onLoginUsernameInput() {
@@ -1286,11 +1385,7 @@
             const staffInput = document.getElementById('loginStaffPersonalName');
             if (val === 'alrai_office' || (val !== '' && val !== 'admin')) {
                 staffBox.classList.remove('hidden');
-                if (val === 'alrai_office') {
-                    staffInput.setAttribute('required', 'required');
-                } else {
-                    staffInput.removeAttribute('required');
-                }
+                staffInput.removeAttribute('required');
             } else {
                 staffBox.classList.add('hidden');
                 staffInput.removeAttribute('required');
@@ -1343,19 +1438,10 @@
                 }
 
                 const isOffice = String(matchedUser.username || '').trim().toLowerCase() === 'alrai_office';
-                const normalizedRole = (String(matchedUser.role || '').trim().toLowerCase() === 'admin' || isOffice) ? 'Admin' : 'Limited';
+                const isLimitedAcc = String(matchedUser.username || '').trim().toLowerCase() === 'limited' || String(matchedUser.role || '').trim().toLowerCase() === 'limited';
+                const normalizedRole = isLimitedAcc ? 'Limited' : 'Admin';
 
-                if (normalizedRole === 'Limited' && !personalNameInput) {
-                    document.getElementById('officeStaffNameBox').classList.remove('hidden');
-                    document.getElementById('loginStaffPersonalName').focus();
-                    errorText.textContent = 'يرجى إدخال اسمك الشخصي في الخانة المخصصة لموظف المكتب.';
-                    errorBox.classList.remove('hidden');
-                    submitBtn.disabled = false;
-                    submitBtn.innerHTML = `<i class="fa-solid fa-right-to-bracket"></i> <span>تسجيل الدخول إلى النظام</span>`;
-                    return;
-                }
-
-                const baseName = matchedUser.full_name || (isOffice ? 'موظف المكتب' : 'م. أمير');
+                const baseName = matchedUser.full_name || (isOffice ? 'موظف المكتب' : (isLimitedAcc ? 'مستخدم Limited' : 'م. أمير'));
                 const finalDisplayName = (isOffice && personalNameInput)
                     ? `${baseName} (${personalNameInput})` 
                     : baseName;
@@ -1405,20 +1491,20 @@
             const btnEditWorkTypesInModal = document.getElementById('btnEditWorkTypesInModal');
             const importBackupLabel = document.getElementById('importBackupLabel');
 
-            if (isAdminUser()) {
+            // كافة الصلاحيات متاحة للجميع، باستثناء "سجل الحركات" الممنوع على حساب limited
+            btnManageLists.classList.remove('hidden');
+            if (btnEditWorkTypesInModal) btnEditWorkTypesInModal.classList.remove('hidden');
+            if (importBackupLabel) importBackupLabel.classList.remove('hidden');
+
+            if (canViewActivityLogs()) {
                 roleBadge.textContent = String(currentUser.username).toLowerCase() === 'alrai_office' ? 'مكتب الراي (صلاحيات كاملة)' : 'مدير النظام (Admin)';
                 roleBadge.className = 'px-2 py-0.2 rounded-md text-[10px] font-extrabold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30';
                 btnActivityLogs.classList.remove('hidden');
-                btnManageLists.classList.remove('hidden');
-                if (btnEditWorkTypesInModal) btnEditWorkTypesInModal.classList.remove('hidden');
-                if (importBackupLabel) importBackupLabel.classList.remove('hidden');
             } else {
-                roleBadge.textContent = 'حساب مكتب (Limited)';
+                roleBadge.textContent = 'حساب Limited (بدون سجل الحركات)';
                 roleBadge.className = 'px-2 py-0.2 rounded-md text-[10px] font-extrabold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30';
                 btnActivityLogs.classList.add('hidden');
-                btnManageLists.classList.add('hidden');
-                if (btnEditWorkTypesInModal) btnEditWorkTypesInModal.classList.add('hidden');
-                if (importBackupLabel) importBackupLabel.classList.add('hidden');
+                closeActivityLogsModal();
             }
         }
 
@@ -1550,8 +1636,8 @@
         }
 
         async function openActivityLogsModal() {
-            if (!isAdminUser()) {
-                showToast('عذراً، سجل الحركات متاح للإدارة العامة فقط', 'error');
+            if (!canViewActivityLogs()) {
+                showToast('عذراً، سجل الحركات ممنوع لحساب limited', 'error');
                 return;
             }
             document.getElementById('activityLogsModal').classList.remove('hidden');
@@ -1563,6 +1649,7 @@
         }
 
         async function fetchActivityLogs() {
+            if (!canViewActivityLogs()) return;
             const container = document.getElementById('activityLogsContainer');
             const countLabel = document.getElementById('logsCountLabel');
             container.innerHTML = `<div class="py-10 text-center text-sm text-slate-400"><i class="fa-solid fa-spinner fa-spin ml-2"></i> جاري تحميل سجل الحركات من السحابة...</div>`;
@@ -2734,17 +2821,8 @@
             }
             emptyState.classList.add('hidden');
 
-            const priorityOrder = { 'جديد': 1, 'قيد التسعير': 2, 'تحديث عرض السعر': 3, 'تم تقديم العرض': 4, 'مرسي': 5, 'ملغي': 6 };
-            const sorted = [...filtered].sort((a, b) => {
-                const aActiveUrgent = a.isUrgent && a.status !== 'مرسي' && a.status !== 'ملغي';
-                const bActiveUrgent = b.isUrgent && b.status !== 'مرسي' && b.status !== 'ملغي';
-                if (aActiveUrgent !== bActiveUrgent) return aActiveUrgent ? -1 : 1;
-
-                const pa = priorityOrder[a.status] || 99;
-                const pb = priorityOrder[b.status] || 99;
-                if (pa !== pb) return pa - pb;
-                return new Date(b.lastUpdated) - new Date(a.lastUpdated);
-            });
+            // ترتيب المشاريع من الكبير إلى الأصغر حسب الكود مباشرة
+            const sorted = [...filtered].sort(compareQuotationCodeDesc);
 
             if (currentViewMode === 'cards') {
                 renderCardsView(sorted, cardsGrid);
@@ -2924,6 +3002,7 @@
             const p = projects.find(item => item.id === projectId);
             if (!p) return;
 
+            document.getElementById('allProjectsPrintModal').classList.add('hidden');
             const st = STATUS_CONFIG[p.status] || STATUS_CONFIG['جديد'];
             const printArea = document.getElementById('printArea');
             const creatorNameDisplay = p.createdBy || 'م. أمير';
@@ -3050,8 +3129,11 @@
             document.getElementById('detailsModal').classList.add('hidden');
         }
 
+        // ============================================================
+        // 4. نظام الطباعة المتكامل (مسؤول محدد أو الكل، أسبوعي، شهري، تصنيف)
+        // ============================================================
         const PRINT_FILTER_OPTIONS = [
-            { key: 'ALL', label: 'الكل (جميع المشاريع)', reportTitle: 'تقرير شامل لجميع المشاريع وعروض الأسعار', icon: 'fa-layer-group' },
+            { key: 'ALL', label: 'الكل (جميع المشاريع)', reportTitle: 'تقرير المشاريع وعروض الأسعار', icon: 'fa-layer-group' },
             { key: 'SUPER_URGENT', label: 'مستعجل جداً 🔥', reportTitle: 'تقرير المشاريع المستعجلة جداً (أولوية قصوى)', icon: 'fa-fire-flame-curved' },
             { key: 'URGENT', label: 'مطلوب تسعيره', reportTitle: 'تقرير المشاريع المطلوب تسعيرها (جديد + قيد التسعير)', icon: 'fa-bolt' },
             { key: 'جديد', label: 'جديد', reportTitle: 'تقرير المشاريع الجديدة (لم تُسعّر بعد)', icon: 'fa-fire' },
@@ -3062,10 +3144,85 @@
             { key: 'ملغي', label: 'ملغي', reportTitle: 'تقرير المشاريع الملغاة', icon: 'fa-ban' }
         ];
 
-        function getProjectsForPrintFilter(filterKey) {
-            const priorityOrder = { 'جديد': 1, 'قيد التسعير': 2, 'تحديث عرض السعر': 3, 'تم تقديم العرض': 4, 'مرسي': 5, 'ملغي': 6 };
-            
+        function isProjectWithinPrintPeriod(project, periodKey) {
+            if (!periodKey || periodKey === 'ALL') return true;
+            const dateStr = project.assignedDate || project.createdAt || project.lastUpdated;
+            if (!dateStr) return false;
+            const parsed = new Date(dateStr);
+            if (isNaN(parsed.getTime())) return false;
+
+            const now = new Date();
+            now.setHours(23, 59, 59, 999);
+            const diffDays = (now - parsed) / 86400000;
+
+            if (periodKey === 'WEEKLY') {
+                return diffDays >= -1 && diffDays <= 7;
+            }
+            if (periodKey === 'MONTHLY') {
+                return diffDays >= -1 && diffDays <= 30;
+            }
+            return true;
+        }
+
+        function populatePrintManagerDropdown() {
+            const select = document.getElementById('printManagerSelect');
+            if (!select) return;
+            const prevVal = select.value || 'ALL';
+            const mgrSet = new Set(savedManagers);
+            projects.forEach(p => (p.managers || []).forEach(m => {
+                if (m && m.trim()) mgrSet.add(m.trim());
+            }));
+
+            select.innerHTML = '<option value="ALL">الكل (جميع المسؤولين)</option>';
+            Array.from(mgrSet).forEach(m => {
+                const opt = document.createElement('option');
+                opt.value = m;
+                opt.textContent = `المسؤول: ${m}`;
+                select.appendChild(opt);
+            });
+            if (Array.from(select.options).some(o => o.value === prevVal)) {
+                select.value = prevVal;
+            } else {
+                select.value = 'ALL';
+            }
+        }
+
+        function setPrintPeriod(periodKey) {
+            currentPrintPeriod = periodKey;
+            ['ALL', 'WEEKLY', 'MONTHLY'].forEach(k => {
+                const btn = document.getElementById(`printPeriod_${k}`);
+                if (!btn) return;
+                if (k === periodKey) {
+                    btn.className = 'py-1.5 px-2 rounded-lg text-[11px] font-extrabold transition cursor-pointer bg-sky-600 text-white shadow-sm';
+                } else {
+                    btn.className = 'py-1.5 px-2 rounded-lg text-[11px] font-extrabold transition cursor-pointer text-slate-700 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-800';
+                }
+            });
+            onPrintControlsChange();
+        }
+
+        function onPrintControlsChange() {
+            renderPrintFilterButtons();
+            renderAllProjectsPrintContent();
+        }
+
+        function getProjectsForPrintFilter(filterKey, overrideManager = null, overridePeriod = null) {
+            const selectedManager = overrideManager !== null
+                ? overrideManager
+                : (document.getElementById('printManagerSelect')?.value || 'ALL');
+            const selectedPeriod = overridePeriod !== null
+                ? overridePeriod
+                : currentPrintPeriod;
+
             const filtered = projects.filter(p => {
+                if (selectedManager !== 'ALL') {
+                    if (!Array.isArray(p.managers) || !p.managers.includes(selectedManager)) return false;
+                }
+
+                if (!isProjectWithinPrintPeriod(p, selectedPeriod)) {
+                    return false;
+                }
+
                 if (filterKey === 'SUPER_URGENT') {
                     return p.isUrgent && p.status !== 'مرسي' && p.status !== 'ملغي';
                 } else if (filterKey === 'URGENT') {
@@ -3076,16 +3233,8 @@
                 return true;
             });
 
-            return [...filtered].sort((a, b) => {
-                const aActiveUrgent = a.isUrgent && a.status !== 'مرسي' && a.status !== 'ملغي';
-                const bActiveUrgent = b.isUrgent && b.status !== 'مرسي' && b.status !== 'ملغي';
-                if (aActiveUrgent !== bActiveUrgent) return aActiveUrgent ? -1 : 1;
-
-                const pa = priorityOrder[a.status] || 99;
-                const pb = priorityOrder[b.status] || 99;
-                if (pa !== pb) return pa - pb;
-                return new Date(b.lastUpdated) - new Date(a.lastUpdated);
-            });
+            // ترتيب من الكبير إلى الأصغر حسب الكود مباشرة
+            return [...filtered].sort(compareQuotationCodeDesc);
         }
 
         function setPrintFilter(filterKey) {
@@ -3121,17 +3270,43 @@
                 return;
             }
 
+            document.getElementById('detailsModal').classList.add('hidden');
             currentPrintFilter = currentFilterStatus || 'ALL';
+            currentPrintPeriod = 'ALL';
+            ['ALL', 'WEEKLY', 'MONTHLY'].forEach(k => {
+                const btn = document.getElementById(`printPeriod_${k}`);
+                if (!btn) return;
+                btn.className = k === 'ALL'
+                    ? 'py-1.5 px-2 rounded-lg text-[11px] font-extrabold transition cursor-pointer bg-sky-600 text-white shadow-sm'
+                    : 'py-1.5 px-2 rounded-lg text-[11px] font-extrabold transition cursor-pointer text-slate-700 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-800';
+            });
+
+            populatePrintManagerDropdown();
             renderPrintFilterButtons();
             renderAllProjectsPrintContent();
 
             document.getElementById('allProjectsPrintModal').classList.remove('hidden');
         }
 
+        function buildPrintHeaderDescriptor() {
+            const selectedManager = document.getElementById('printManagerSelect')?.value || 'ALL';
+            const filterMeta = PRINT_FILTER_OPTIONS.find(o => o.key === currentPrintFilter) || PRINT_FILTER_OPTIONS[0];
+            const periodText = currentPrintPeriod === 'WEEKLY'
+                ? 'طباعة أسبوعية (آخر 7 أيام)'
+                : currentPrintPeriod === 'MONTHLY'
+                    ? 'طباعة شهرية (آخر 30 يوم)'
+                    : 'جميع الفترات';
+            const managerText = selectedManager === 'ALL'
+                ? 'جميع المسؤولين'
+                : `المسؤول: ${selectedManager}`;
+
+            return `${filterMeta.reportTitle} • ${managerText} • ${periodText}`;
+        }
+
         function renderAllProjectsPrintContent() {
             const listToPrint = getProjectsForPrintFilter(currentPrintFilter);
             const printArea = document.getElementById('allProjectsPrintArea');
-            const filterMeta = PRINT_FILTER_OPTIONS.find(o => o.key === currentPrintFilter) || PRINT_FILTER_OPTIONS[0];
+            const descriptor = buildPrintHeaderDescriptor();
 
             document.getElementById('printFilterCountLabel').textContent = `عدد المشاريع المختارة: ${listToPrint.length}`;
             document.getElementById('printActionBtnText').textContent = `طباعة / PDF (${listToPrint.length})`;
@@ -3140,8 +3315,8 @@
                 printArea.innerHTML = `
                     <div class="py-16 text-center text-slate-500 space-y-2">
                         <i class="fa-solid fa-folder-open text-4xl text-slate-300"></i>
-                        <p class="font-bold text-base text-slate-700">لا توجد مشاريع ضمن تصنيف "${filterMeta.label}"</p>
-                        <p class="text-xs">اختر تصنيفاً آخر من الأزرار بالأعلى للطباعة أو التصدير كـ PDF.</p>
+                        <p class="font-bold text-base text-slate-700">لا توجد مشاريع مطابقة لخيارات الطباعة المحددة</p>
+                        <p class="text-xs">${descriptor}</p>
                     </div>
                 `;
                 return;
@@ -3157,7 +3332,7 @@
                         <div class="w-12 h-12 rounded-2xl bg-sky-600 text-white flex items-center justify-center text-2xl shrink-0"><i class="fa-solid fa-compass-drafting"></i></div>
                         <div>
                             <h2 class="text-lg font-black text-slate-900">شركة الراي الهندسية لتشييد و تشطيب المباني</h2>
-                            <p class="text-xs font-bold text-sky-700">${filterMeta.reportTitle} • المهندس أمير</p>
+                            <p class="text-xs font-bold text-sky-700">${descriptor}</p>
                         </div>
                     </div>
                     <div class="text-left text-xs text-slate-500">
@@ -3220,10 +3395,10 @@
                 showToast('لا توجد مشاريع في هذه الفئة للمشاركة', 'warning');
                 return;
             }
-            const filterMeta = PRINT_FILTER_OPTIONS.find(o => o.key === currentPrintFilter) || PRINT_FILTER_OPTIONS[0];
+            const descriptor = buildPrintHeaderDescriptor();
             const lines = [
                 `*شركة الراي الهندسية لتشييد و تشطيب المباني*`,
-                `📋 *${filterMeta.reportTitle}* (${listToPrint.length} مشروع)`,
+                `📋 *${descriptor}* (${listToPrint.length} مشروع)`,
                 `📅 التاريخ: ${new Date().toLocaleDateString('en-GB')}`,
                 `━━━━━━━━━━━━━━`
             ];
@@ -3236,7 +3411,7 @@
             const textSummary = lines.join('\n');
             if (navigator.share) {
                 navigator.share({
-                    title: filterMeta.reportTitle,
+                    title: descriptor,
                     text: textSummary
                 }).catch(() => {});
             } else if (navigator.clipboard) {
@@ -3260,10 +3435,6 @@
         }
 
         function openSettingsModal() {
-            if (!isAdminUser()) {
-                showToast('عذراً، إدارة القوائم متاحة للإدارة فقط', 'error');
-                return;
-            }
             renderSettingsLists();
             document.getElementById('settingsModal').classList.remove('hidden');
         }
@@ -3360,7 +3531,7 @@
             }
 
             const headers = ['كود المشروع', 'الأولوية', 'اسم المشروع', 'الموقع', 'تفاصيل الموقع', 'نوع الأعمال وتفصيل الأسعار', 'المسؤول عن المشروع', 'تاريخ الاستلام', 'جهات التواصل والأرقام', 'البريد الإلكتروني', 'تاريخ تقديم العرض', 'قيمة العرض الإجمالية (KWD)', 'وضع المشروع', 'سبب الإلغاء', 'عدد تحديثات السعر', 'بواسطة', 'آخر تحديث'];
-            const rows = projects.map(p => [
+            const rows = [...projects].sort(compareQuotationCodeDesc).map(p => [
                 p.quotationCode,
                 p.isUrgent ? 'مستعجل' : 'عادي',
                 p.projectName,
@@ -3409,11 +3580,6 @@
         }
 
         function importJSONBackup(event) {
-            if (!isAdminUser()) {
-                showToast('استعادة النسخ الاحتياطية متاحة للإدارة فقط', 'error');
-                event.target.value = '';
-                return;
-            }
             const file = event.target.files[0];
             if (!file) return;
             const reader = new FileReader();
