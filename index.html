@@ -215,12 +215,12 @@
         }
 
         /* =========================================================
-           الطباعة الهندسية الفاخرة والاحترافية
+           الطباعة الرسمية النظيفة والمنظمة (A4)
            ========================================================= */
         @media print {
             @page {
                 size: A4 portrait;
-                margin: 10mm 9mm;
+                margin: 12mm 10mm;
             }
             * {
                 -webkit-print-color-adjust: exact !important;
@@ -279,10 +279,6 @@
                 padding: 0 !important;
                 margin: 0 !important;
             }
-            body.printing-large-project #printArea *,
-            body.printing-large-project #allProjectsPrintArea * {
-                color-adjust: exact !important;
-            }
             .no-print {
                 display: none !important;
             }
@@ -298,28 +294,33 @@
                 page-break-inside: avoid;
                 page-break-after: auto;
             }
-            .print-card-box {
-                background: #f8fafc !important;
-                border: 1px solid #cbd5e1 !important;
-                color: #0f172a !important;
+            .print-doc-header {
+                border-bottom: 2.5px solid #0f172a !important;
+                padding-bottom: 12px !important;
+                margin-bottom: 14px !important;
                 page-break-inside: avoid;
             }
-            .print-header-banner {
-                background: linear-gradient(135deg, #0f172a 0%, #0369a1 100%) !important;
-                color: #ffffff !important;
-                border-radius: 14px !important;
-                padding: 16px 20px !important;
+            .print-meta-strip {
+                background: #f8fafc !important;
+                border: 1.5px solid #cbd5e1 !important;
+                border-radius: 8px !important;
+                page-break-inside: avoid;
+            }
+            .print-card-box {
+                background: #ffffff !important;
+                border: 1.5px solid #cbd5e1 !important;
+                color: #0f172a !important;
                 page-break-inside: avoid;
             }
             .print-printed-by-footer {
                 display: flex !important;
                 align-items: center;
                 justify-content: space-between;
-                margin-top: 20px;
-                padding-top: 10px;
-                border-top: 2px solid #0284c7;
+                margin-top: 18px;
+                padding-top: 8px;
+                border-top: 1.5px solid #94a3b8;
                 font-size: 11px;
-                font-weight: 800;
+                font-weight: 700;
                 color: #334155 !important;
                 page-break-inside: avoid;
             }
@@ -458,12 +459,12 @@
                             <span class="hidden sm:inline">سجل الحركات</span>
                         </button>
 
-                        <button onclick="openAllProjectsPrintModal()" class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 font-semibold text-sm transition-all cursor-pointer" title="طباعة أو تصدير PDF حسب المسؤول / أسبوعي / شهري / التصنيف">
+                        <button onclick="openAllProjectsPrintModal()" class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 font-semibold text-sm transition-all cursor-pointer" title="طباعة أو تصدير PDF حسب مسؤول المشروع / أسبوعي / شهري / التصنيف">
                             <i class="fa-solid fa-print text-sky-600 dark:text-sky-400"></i>
                             <span class="hidden sm:inline">طباعة / PDF</span>
                         </button>
 
-                        <button id="btnManageLists" onclick="openSettingsModal()" class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 font-semibold text-sm transition-all cursor-pointer" title="إدارة الأعمال والمناطق والمسؤولين">
+                        <button id="btnManageLists" onclick="openSettingsModal()" class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 font-semibold text-sm transition-all cursor-pointer" title="إدارة الأعمال والمناطق والمسؤولين والمرسلين">
                             <i class="fa-solid fa-sliders text-sky-600 dark:text-sky-400"></i>
                             <span class="hidden sm:inline">إدارة القوائم</span>
                         </button>
@@ -633,7 +634,7 @@
                 <div class="flex flex-col lg:flex-row gap-3 justify-between">
                     <div class="relative flex-1">
                         <i class="fa-solid fa-magnifying-glass absolute right-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                        <input type="text" id="searchInput" oninput="renderProjects()" placeholder="ابحث بكود المشروع (QT/2026)، اسم المشروع، المنطقة، المسؤول، حالة العقد أو التنفيذ، أو رقم التواصل..."
+                        <input type="text" id="searchInput" oninput="renderProjects()" placeholder="ابحث بكود المشروع (QT/2026)، اسم المشروع، المنطقة، مسؤول المشروع، المرسل، أو رقم التواصل..."
                             class="w-full pr-11 pl-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none text-sm transition">
                     </div>
 
@@ -649,7 +650,7 @@
                         </select>
 
                         <select id="filterManager" onchange="renderProjects()" class="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200 outline-none focus:border-sky-500 cursor-pointer">
-                            <option value="ALL">كل المسؤولين</option>
+                            <option value="ALL">كل مسؤولي المشاريع</option>
                         </select>
 
                         <div class="flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
@@ -680,7 +681,7 @@
                                     <th class="py-3.5 px-4">الكود</th>
                                     <th class="py-3.5 px-4">اسم المشروع والموقع</th>
                                     <th class="py-3.5 px-4">نوع الأعمال والأسعار</th>
-                                    <th class="py-3.5 px-4">المسؤول وتاريخ التكليف</th>
+                                    <th class="py-3.5 px-4">مسؤول المشروع والمرسل</th>
                                     <th class="py-3.5 px-4">إجمالي العرض (KWD)</th>
                                     <th class="py-3.5 px-4">الوضع ومتابعة العقد والتنفيذ</th>
                                     <th class="py-3.5 px-4">المُسجِّل والتحديث</th>
@@ -707,13 +708,13 @@
 
         <!-- نافذة استيراد رسالة الواتساب الذكية -->
         <div id="whatsappImportModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm overflow-y-auto p-3 sm:p-6 flex items-center justify-center no-print">
-            <div class="max-w-xl w-full bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden my-4">
+            <div class="max-w-2xl w-full bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden my-4">
                 <div class="px-6 py-4 bg-gradient-to-l from-emerald-600 to-teal-700 text-white flex items-center justify-between">
                     <div class="flex items-center gap-3">
                         <i class="fa-brands fa-whatsapp text-2xl"></i>
                         <div>
                             <h3 class="font-extrabold text-base">استيراد مشروع من رسالة الواتساب</h3>
-                            <p class="text-xs text-emerald-100">الصق رسالة طلب التسعير وحدد مرسل الطلب لتعبئة كافة البيانات تلقائياً</p>
+                            <p class="text-xs text-emerald-100">الصق رسالة طلب التسعير لتنظيم (مسؤول المشروع) و (المرسل) وكافة البيانات تلقائياً</p>
                         </div>
                     </div>
                     <button onclick="closeWhatsAppImportModal()" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition cursor-pointer">
@@ -722,24 +723,35 @@
                 </div>
 
                 <div class="p-6 space-y-4">
-                    <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-800 dark:text-emerald-300">
+                    <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-800 dark:text-emerald-300 leading-relaxed">
                         <i class="fa-solid fa-circle-info ml-1"></i>
-                        سيقوم النظام بقراءة الرسالة المنسوخة من قسم <strong>طلب التسعير</strong> واستخراج <strong>اسم المشروع، اسم الشركة، المنطقة والعنوان الفعلي، كافة البنود والأعمال المختارة، وبيانات التواصل</strong> وتنظيمها تلقائياً.
+                        سيقوم النظام بقراءة الرسالة المنسوخة من قسم <strong>طلب التسعير</strong> واستخراج <strong>مسؤول المشروع (المسوق)، المرسل (مثل عالية / أميرة)، اسم المشروع، الشركة، المنطقة، كافة البنود المختارة، وبيانات التواصل</strong> تلقائياً.
                     </div>
 
-                    <!-- خانة تحديد مرسل المشروع -->
-                    <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2">
-                        <label class="block text-xs font-extrabold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-                            <i class="fa-solid fa-user-tie text-emerald-600"></i>
-                            <span>منو دز هالمشروع؟ (اسم مرسل الطلب / المسؤول)</span>
-                        </label>
-                        <input type="text" id="whatsappSenderInput" placeholder="اكتب اسم الشخص الذي أرسل المشروع أو اختر من الأسماء بالأسفل..." class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm font-bold outline-none focus:border-emerald-500">
-                        <div id="whatsappSavedSendersChips" class="flex flex-wrap gap-1.5 pt-0.5"></div>
+                    <!-- خانات مسؤول المشروع والمرسل -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div class="p-3.5 rounded-2xl bg-sky-50/70 dark:bg-slate-800/70 border border-sky-200 dark:border-slate-700 space-y-2">
+                            <label class="block text-xs font-extrabold text-sky-800 dark:text-sky-300 flex items-center gap-1.5">
+                                <i class="fa-solid fa-user-tie text-sky-600"></i>
+                                <span>مسؤول المشروع (باسم منو المشروع؟)</span>
+                            </label>
+                            <input type="text" id="whatsappProjectOwnerInput" placeholder="اكتب اسم المسوق / مسؤول المشروع أو اتركه ليُستخرج من الرسالة..." class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold outline-none focus:border-sky-500">
+                            <div id="whatsappSavedManagersChips" class="flex flex-wrap gap-1 pt-0.5"></div>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl bg-amber-50/70 dark:bg-slate-800/70 border border-amber-200 dark:border-slate-700 space-y-2">
+                            <label class="block text-xs font-extrabold text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
+                                <i class="fa-solid fa-paper-plane text-amber-600"></i>
+                                <span>المرسل (من أرسل الطلب؟ مثل عالية / أميرة)</span>
+                            </label>
+                            <input type="text" id="whatsappSenderInput" placeholder="اكتب اسم المرسل أو اختر من الأسماء المحفوظة..." class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold outline-none focus:border-amber-500">
+                            <div id="whatsappSavedSendersChips" class="flex flex-wrap gap-1 pt-0.5"></div>
+                        </div>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">التقط / الصق نص الرسالة المرسلة هنا:</label>
-                        <textarea id="whatsappRawTextInput" rows="7" placeholder="الصق نص رسالة الواتساب كاملة هنا..." class="w-full p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-semibold outline-none focus:border-emerald-500"></textarea>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">الصق نص رسالة الواتساب كاملة هنا:</label>
+                        <textarea id="whatsappRawTextInput" rows="7" placeholder="الصق نص رسالة طلب التسعير هنا..." class="w-full p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-semibold outline-none focus:border-emerald-500"></textarea>
                     </div>
 
                     <div class="flex items-center justify-end gap-3 pt-2">
@@ -900,38 +912,59 @@
                         </div>
                     </div>
 
-                    <!-- الشخص المسؤول -->
+                    <!-- قسم مسؤول المشروع + المرسل + التاريخ -->
                     <div class="p-4 rounded-2xl bg-slate-50/80 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-4">
                         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                            <div class="lg:col-span-7 space-y-2.5">
-                                <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                            <!-- خانة مسؤول المشروع (المسوق / صاحب المشروع) -->
+                            <div class="lg:col-span-5 space-y-2.5">
+                                <label class="block text-xs font-extrabold text-sky-700 dark:text-sky-300 flex items-center gap-1.5">
                                     <i class="fa-solid fa-user-tie text-sky-500"></i>
-                                    <span>الشخص المسؤول عن المشروع (يمكنك إضافة أكثر من اسم)</span>
+                                    <span>مسؤول المشروع (المشروع باسم فلان)</span>
                                 </label>
 
                                 <div id="selectedManagersContainer" class="flex flex-wrap gap-1.5 min-h-[36px] p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700">
-                                    <span class="text-xs text-slate-400 self-center px-1">لم يتم اختيار مسؤول بعد...</span>
+                                    <span class="text-xs text-slate-400 self-center px-1">لم يتم تحديد مسؤول المشروع بعد...</span>
                                 </div>
 
                                 <div class="flex items-center gap-2">
-                                    <input type="text" id="managerInput" onkeydown="if(event.key==='Enter'){event.preventDefault(); addManagerToProject();}" class="flex-1 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm outline-none focus:border-sky-500">
-                                    <button type="button" onclick="addManagerToProject()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shrink-0 cursor-pointer">
+                                    <input type="text" id="managerInput" placeholder="اكتب اسم مسؤول المشروع..." onkeydown="if(event.key==='Enter'){event.preventDefault(); addManagerToProject();}" class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-semibold outline-none focus:border-sky-500">
+                                    <button type="button" onclick="addManagerToProject()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shrink-0 cursor-pointer">
                                         <i class="fa-solid fa-plus ml-1"></i> إضافة
                                     </button>
                                 </div>
 
                                 <div>
-                                    <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 block mb-1.5">
-                                        <i class="fa-solid fa-bolt text-amber-500 ml-1"></i> اختيار سريع من الأسماء المحفوظة سابقاً:
+                                    <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 block mb-1">
+                                        <i class="fa-solid fa-bolt text-amber-500 ml-1"></i> اختيار سريع لمسؤول المشروع:
                                     </span>
-                                    <div id="savedManagersChips" class="flex flex-wrap gap-1.5"></div>
+                                    <div id="savedManagersChips" class="flex flex-wrap gap-1"></div>
                                 </div>
                             </div>
 
-                            <div class="lg:col-span-5 space-y-2.5">
+                            <!-- خانة المرسل (من أرسل الطلب مثل عالية / أميرة) -->
+                            <div class="lg:col-span-4 space-y-2.5">
+                                <label class="block text-xs font-extrabold text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-paper-plane text-amber-500"></i>
+                                    <span>المرسل (تم إرساله من فلان)</span>
+                                </label>
+
+                                <div class="flex items-center gap-2">
+                                    <input type="text" id="projectSenderInput" placeholder="مثلاً: عالية، أميرة..." class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-amber-300 dark:border-slate-700 text-sm font-bold outline-none focus:border-amber-500">
+                                </div>
+
+                                <div>
+                                    <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 block mb-1">
+                                        <i class="fa-solid fa-user-check text-amber-500 ml-1"></i> اختيار سريع للمرسل:
+                                    </span>
+                                    <div id="savedSendersChipsInModal" class="flex flex-wrap gap-1"></div>
+                                </div>
+                            </div>
+
+                            <!-- تاريخ الاستلام -->
+                            <div class="lg:col-span-3 space-y-2.5">
                                 <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
                                     <i class="fa-solid fa-calendar-days text-indigo-500"></i>
-                                    <span>تاريخ استلام المشروع من المسؤول</span>
+                                    <span>تاريخ استلام المشروع</span>
                                 </label>
                                 <input type="date" id="assignedDate" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm num-en font-semibold outline-none focus:border-sky-500">
                                 <div class="p-2.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-xs text-indigo-700 dark:text-indigo-300 flex items-center justify-between">
@@ -1151,7 +1184,7 @@
                 <div class="px-6 py-4 bg-slate-800 text-white flex flex-wrap items-center justify-between gap-3 no-print">
                     <h3 class="font-extrabold text-base flex items-center gap-2">
                         <i class="fa-solid fa-print text-sky-400"></i>
-                        <span>طباعة وتصدير PDF للمشاريع وعروض الأسعار (نسخة رسمية بدون أرقام التواصل)</span>
+                        <span>كشف طباعة المشاريع وتصدير PDF (مرتب لتسليمه لمسؤول المشروع بدون أرقام تواصل)</span>
                     </h3>
                     <div class="flex items-center flex-wrap gap-2">
                         <button onclick="sharePrintReportSummary()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer" title="نسخ أو مشاركة ملخص القائمة للإرسال">
@@ -1170,17 +1203,17 @@
 
                 <div class="px-6 py-3.5 bg-slate-100 dark:bg-slate-800/90 border-b border-slate-200 dark:border-slate-700 no-print space-y-3">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-bold text-slate-600 dark:text-slate-300">
-                        <span><i class="fa-solid fa-filter text-sky-500 ml-1"></i> اختر المسؤول، الفترة (أسبوعي / شهري / الكل)، أو الحالة للطباعة:</span>
+                        <span><i class="fa-solid fa-filter text-sky-500 ml-1"></i> اختر مسؤول المشروع، الفترة (أسبوعي / شهري / الكل)، أو الحالة للطباعة:</span>
                         <span id="printFilterCountLabel" class="text-sky-600 dark:text-sky-400"></span>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <div>
                             <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">
-                                <i class="fa-solid fa-user-tie text-sky-500 ml-1"></i> طباعة حسب المسؤول (أو الكل):
+                                <i class="fa-solid fa-user-tie text-sky-500 ml-1"></i> طباعة حسب مسؤول المشروع (أو الكل):
                             </label>
                             <select id="printManagerSelect" onchange="onPrintControlsChange()" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold outline-none focus:border-sky-500 cursor-pointer">
-                                <option value="ALL">الكل (جميع المسؤولين)</option>
+                                <option value="ALL">الكل (جميع مسؤولي المشاريع)</option>
                             </select>
                         </div>
 
@@ -1205,7 +1238,7 @@
                     <div id="printFilterButtonsContainer" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
                 </div>
 
-                <div id="allProjectsPrintArea" class="p-6 sm:p-8 space-y-5 bg-white text-slate-900"></div>
+                <div id="allProjectsPrintArea" class="p-6 sm:p-8 space-y-4 bg-white text-slate-900"></div>
             </div>
         </div>
 
@@ -1215,7 +1248,7 @@
                 <div class="px-6 py-4 bg-slate-800 text-white flex items-center justify-between">
                     <h3 class="font-extrabold text-base flex items-center gap-2">
                         <i class="fa-solid fa-sliders text-sky-400"></i>
-                        <span>إدارة القوائم الذكية (الأعمال، المناطق، المسؤولون)</span>
+                        <span>إدارة القوائم الذكية (الأعمال، المناطق، مسؤولو المشاريع، المرسلون)</span>
                     </h3>
                     <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-white cursor-pointer">
                         <i class="fa-solid fa-xmark"></i>
@@ -1236,15 +1269,27 @@
                     </div>
 
                     <div class="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
-                        <h4 class="font-extrabold text-sm text-amber-600 dark:text-amber-400 flex items-center gap-2">
+                        <h4 class="font-extrabold text-sm text-sky-600 dark:text-sky-400 flex items-center gap-2">
                             <i class="fa-solid fa-user-tie"></i>
-                            <span>أسماء المسؤولين المحفوظين للاختيار السريع</span>
+                            <span>مسؤولو المشاريع المحفوظون للاختيار السريع</span>
                         </h4>
                         <div class="flex gap-2">
                             <input type="text" id="settingsNewManagerInput" class="flex-1 px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm outline-none">
-                            <button onclick="addManagerFromSettings()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold cursor-pointer">إضافة</button>
+                            <button onclick="addManagerFromSettings()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer">إضافة</button>
                         </div>
                         <div id="settingsManagersList" class="flex flex-wrap gap-2"></div>
+                    </div>
+
+                    <div class="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+                        <h4 class="font-extrabold text-sm text-amber-600 dark:text-amber-400 flex items-center gap-2">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span>المرسلون المحفوظون (مثل عالية / أميرة)</span>
+                        </h4>
+                        <div class="flex gap-2">
+                            <input type="text" id="settingsNewSenderInput" class="flex-1 px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm outline-none">
+                            <button onclick="addSenderFromSettings()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold cursor-pointer">إضافة</button>
+                        </div>
+                        <div id="settingsSendersList" class="flex flex-wrap gap-2"></div>
                     </div>
 
                     <div class="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
@@ -1328,7 +1373,6 @@
         const ADMIN_FORCE_LIMITED_MODE_KEY = 'alrai_admin_force_limited_lock_v1';
         const ACTIVE_LIMITED_SESSIONS_KEY = 'alrai_active_limited_sessions_v1';
 
-        // دوال الحماية الأمنية والتشفير والتعقيم ضد XSS
         function escapeHTML(str) {
             if (str === null || str === undefined) return '';
             return String(str)
@@ -1339,7 +1383,6 @@
                 .replace(/'/g, '&#39;');
         }
 
-        // دالة الحجب السري لأرقام العقود أو المراجع السرية عند الطباعة
         function maskSensitiveData(val) {
             if (val === null || val === undefined) return '*****';
             const clean = String(val).trim();
@@ -1347,7 +1390,6 @@
             return '*****';
         }
 
-        // تعقيم النصوص من أي أرقام هواتف أو أرقام سرية داخل الملاحظات عند الطباعة
         function maskNumbersInTextForPrint(text) {
             if (!text) return '';
             return escapeHTML(String(text)).replace(/(?:\+?\d[\d\s\-()]{5,}\d)/g, '');
@@ -1849,6 +1891,10 @@
             "أعمال الحفر", "الأعمال المدنية", "أعمال متكاملة", "تحسين البنية التحتية", "توريد", "Steel Structure", "كرفان", "مظلات", "معدات"
         ];
 
+        const DEFAULT_SENDERS = [
+            "عالية", "أميرة"
+        ];
+
         const STATUS_CONFIG = {
             "جديد": { label: "جديد (لم يُسعّر)", badgeClass: "bg-red-600 text-white border-red-400 badge-pulse shadow-sm shadow-red-500/40", cardClass: "highlight-new border-red-500", icon: "fa-fire", alertMsg: "يحتاج تسعير عاجل!" },
             "قيد التسعير": { label: "قيد التسعير", badgeClass: "bg-amber-500 text-slate-950 border-amber-300 badge-pulse shadow-sm shadow-amber-500/40", cardClass: "highlight-pricing border-amber-500", icon: "fa-calculator", alertMsg: "جاري إعداد التسعير" },
@@ -1881,6 +1927,7 @@
             LOCATIONS: 'alrai_eng_locations_v1',
             WORK_TYPES: 'alrai_eng_work_types_v1',
             MANAGERS: 'alrai_eng_managers_v1',
+            SENDERS: 'alrai_eng_senders_v1',
             THEME: 'alrai_eng_theme_v1',
             VIEW_MODE: 'alrai_eng_view_mode_v1'
         };
@@ -1889,6 +1936,7 @@
         let kuwaitAreas = JSON.parse(localStorage.getItem(STORAGE_KEYS.LOCATIONS)) || [...DEFAULT_KUWAIT_AREAS];
         let workTypes = JSON.parse(localStorage.getItem(STORAGE_KEYS.WORK_TYPES)) || [...DEFAULT_WORK_TYPES];
         let savedManagers = JSON.parse(localStorage.getItem(STORAGE_KEYS.MANAGERS)) || ["م. أمير"];
+        let savedSenders = JSON.parse(localStorage.getItem(STORAGE_KEYS.SENDERS)) || [...DEFAULT_SENDERS];
 
         let currentFilterStatus = 'ALL';
         let currentPrintFilter = 'ALL';
@@ -1898,7 +1946,6 @@
         let tempContacts = [];
         let tempItemPrices = {};
 
-        // التحقق الذكي مما إذا كان المشروع يتضمن "أعمال الحفر"
         function isExcavationWorkList(worksArray) {
             if (!Array.isArray(worksArray) || worksArray.length === 0) return false;
             return worksArray.some(w => /حفر/i.test(normalizeArabicText(w)));
@@ -1991,7 +2038,6 @@
             }
         }
 
-        // تحليل الكود التسلسلي بدقة عالية للترتيب المنتظم
         function parseQuotationCodeParts(codeStr) {
             const raw = String(codeStr || '').trim();
             const match = raw.match(/(\d{4})\D+(\d+)/);
@@ -2096,6 +2142,9 @@
                     if (Array.isArray(remoteState.savedManagers) && remoteState.savedManagers.length > 0) {
                         savedManagers = remoteState.savedManagers;
                     }
+                    if (Array.isArray(remoteState.savedSenders) && remoteState.savedSenders.length > 0) {
+                        savedSenders = remoteState.savedSenders;
+                    }
                     saveLocalCacheOnly();
                     isApplyingRemoteSync = false;
                 } else {
@@ -2119,7 +2168,8 @@
                     projects,
                     kuwaitAreas,
                     workTypes,
-                    savedManagers
+                    savedManagers,
+                    savedSenders
                 };
 
                 const rowId = window.__systemStateRowId || 1;
@@ -2154,6 +2204,7 @@
                         if (Array.isArray(remoteState.kuwaitAreas)) kuwaitAreas = remoteState.kuwaitAreas;
                         if (Array.isArray(remoteState.workTypes)) workTypes = remoteState.workTypes;
                         if (Array.isArray(remoteState.savedManagers)) savedManagers = remoteState.savedManagers;
+                        if (Array.isArray(remoteState.savedSenders)) savedSenders = remoteState.savedSenders;
                         saveLocalCacheOnly();
                         populateYearFilter();
                         populateManagerFilter();
@@ -2353,6 +2404,7 @@
             localStorage.setItem(STORAGE_KEYS.LOCATIONS, JSON.stringify(kuwaitAreas));
             localStorage.setItem(STORAGE_KEYS.WORK_TYPES, JSON.stringify(workTypes));
             localStorage.setItem(STORAGE_KEYS.MANAGERS, JSON.stringify(savedManagers));
+            localStorage.setItem(STORAGE_KEYS.SENDERS, JSON.stringify(savedSenders));
         }
 
         function saveAllToStorage() {
@@ -2639,7 +2691,7 @@
         }
 
         // ============================================================
-        // استيراد الواتساب الذكي والدقيق للعناوين والأعمال المختارة والمرسل
+        // استيراد الواتساب الذكي (مسؤول المشروع + المرسل + كل البيانات)
         // ============================================================
         function normalizeArabicText(str) {
             return String(str || '')
@@ -2724,23 +2776,31 @@
             return clean;
         }
 
-        function renderWhatsAppSenderChips() {
-            const container = document.getElementById('whatsappSavedSendersChips');
-            if (!container) return;
-            const managersSet = new Set(savedManagers);
-            projects.forEach(p => (p.managers || []).forEach(m => managersSet.add(m)));
-            const list = Array.from(managersSet).filter(Boolean);
+        function renderWhatsAppQuickChips() {
+            const managersContainer = document.getElementById('whatsappSavedManagersChips');
+            const sendersContainer = document.getElementById('whatsappSavedSendersChips');
 
-            container.innerHTML = list.map(name => `
-                <button type="button" onclick="selectWhatsAppSenderChip('${name.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 hover:bg-emerald-600 hover:text-white text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 text-xs font-bold transition cursor-pointer">
-                    + ${escapeHTML(name)}
-                </button>
-            `).join('');
-        }
+            if (managersContainer) {
+                const managersSet = new Set(savedManagers);
+                projects.forEach(p => (p.managers || []).forEach(m => managersSet.add(m)));
+                const mList = Array.from(managersSet).filter(Boolean);
+                managersContainer.innerHTML = mList.map(name => `
+                    <button type="button" onclick="document.getElementById('whatsappProjectOwnerInput').value='${name.replace(/'/g, "\\'")}'" class="px-2 py-0.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-sky-600 hover:text-white text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 text-[11px] font-bold transition cursor-pointer">
+                        + ${escapeHTML(name)}
+                    </button>
+                `).join('');
+            }
 
-        function selectWhatsAppSenderChip(name) {
-            const input = document.getElementById('whatsappSenderInput');
-            if (input) input.value = name;
+            if (sendersContainer) {
+                const sendersSet = new Set(savedSenders);
+                projects.forEach(p => { if (p.sender) sendersSet.add(p.sender); });
+                const sList = Array.from(sendersSet).filter(Boolean);
+                sendersContainer.innerHTML = sList.map(name => `
+                    <button type="button" onclick="document.getElementById('whatsappSenderInput').value='${name.replace(/'/g, "\\'")}'" class="px-2 py-0.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-amber-600 hover:text-white text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 text-[11px] font-bold transition cursor-pointer">
+                        + ${escapeHTML(name)}
+                    </button>
+                `).join('');
+            }
         }
 
         function openWhatsAppImportModal() {
@@ -2749,8 +2809,9 @@
                 return;
             }
             document.getElementById('whatsappRawTextInput').value = '';
+            document.getElementById('whatsappProjectOwnerInput').value = '';
             document.getElementById('whatsappSenderInput').value = '';
-            renderWhatsAppSenderChips();
+            renderWhatsAppQuickChips();
             document.getElementById('whatsappImportModal').classList.remove('hidden');
         }
 
@@ -2761,6 +2822,7 @@
         function processWhatsAppImport() {
             if (isLimitedUser()) return;
             const rawText = document.getElementById('whatsappRawTextInput').value.trim();
+            const manualOwner = (document.getElementById('whatsappProjectOwnerInput')?.value || '').trim();
             const manualSender = (document.getElementById('whatsappSenderInput')?.value || '').trim();
 
             if (!rawText) {
@@ -2785,6 +2847,7 @@
             const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
             let extractedProjectName = '';
             let extractedCompanyName = '';
+            let extractedProjectOwner = '';
             let extractedSender = '';
             let extractedArea = '';
             let extractedLocDetails = '';
@@ -2805,26 +2868,27 @@
                 const cleanLine = line.replace(/^[*•\-–—▪▫✅☑️✔🔹🔸]+\s*/, '').trim();
                 const normCleanLine = normalizeArabicText(cleanLine).toLowerCase();
 
-                // تجاهل الترويسة الافتتاحية للرسالة
                 if (/^طلب تسعير جديد|^شركه الراي الهندسيه|^تحيه طيبه|^السلام عليكم/.test(normCleanLine)) {
                     return;
                 }
 
-                // التحقق من سطر يحتوي على مفتاح : قيمة
                 const kvMatch = cleanLine.match(/^([^:：]+)[:：]\s*(.*)$/);
                 if (kvMatch) {
                     const keyRaw = normalizeArabicText(kvMatch[1]).toLowerCase();
                     const valRaw = (kvMatch[2] || '').replace(/^\*+|\*+$/g, '').trim();
 
-                    if (/اسم المشروع|المشروع|موضوع|البيان|وصف المشروع/.test(keyRaw)) {
+                    if (/مسؤول المشروع|مسول المشروع|باسم|المسوق|صاحب المشروع|المسؤول|المهندس/.test(keyRaw)) {
+                        currentSection = 'owner';
+                        if (valRaw) extractedProjectOwner = valRaw;
+                    } else if (/المرسل|مرسل الطلب|تم ارساله من|مرسل من|من طرف|بواسطه/.test(keyRaw)) {
+                        currentSection = 'sender';
+                        if (valRaw) extractedSender = valRaw;
+                    } else if (/اسم المشروع|المشروع|موضوع|البيان|وصف المشروع/.test(keyRaw)) {
                         currentSection = 'project';
                         if (valRaw) extractedProjectName = valRaw;
                     } else if (/اسم الشركه|الشركه|الجهه المالكه|الجهه|المالك|العميل|المؤسسه|المقاول/.test(keyRaw)) {
                         currentSection = 'company';
                         if (valRaw) extractedCompanyName = valRaw;
-                    } else if (/مرسل الطلب|المسؤول|المهندس|بواسطه|من طرف|المرسل/.test(keyRaw)) {
-                        currentSection = 'sender';
-                        if (valRaw) extractedSender = valRaw;
                     } else if (/الموقع|المنطقه|العنوان|مكان المشروع|مكان العمل/.test(keyRaw)) {
                         currentSection = 'location';
                         if (valRaw) extractedArea = valRaw;
@@ -2843,7 +2907,7 @@
                             const phoneMatch = valRaw.match(/(\+?\d[\d\s\-]{6,}\d)/);
                             const phoneNum = phoneMatch ? phoneMatch[1].replace(/\s+/g, '') : '';
                             const contactName = valRaw.replace(phoneMatch ? phoneMatch[1] : '', '').replace(/[\-–()]/g, '').trim();
-                            extractedContacts.push({ name: contactName || manualSender || extractedSender || 'جهة تواصل', phone: phoneNum });
+                            extractedContacts.push({ name: contactName || manualOwner || extractedProjectOwner || 'جهة تواصل', phone: phoneNum });
                         }
                     } else if (/البريد|الايميل|email/.test(keyRaw)) {
                         currentSection = 'email';
@@ -2858,7 +2922,6 @@
                     return;
                 }
 
-                // التعامل مع الأسطر التابعة لقسم مفتوح (مثل قائمة الأعمال النقطية أو بيانات التواصل المتعددة)
                 if (currentSection === 'works') {
                     const splitWorks = cleanLine.split(/[،,|/+]+/).map(w => matchCanonicalWorkType(w)).filter(Boolean);
                     if (splitWorks.length > 0) {
@@ -2872,7 +2935,7 @@
                     if (phoneMatch) {
                         const phoneNum = phoneMatch[1].replace(/\s+/g, '');
                         const contactName = cleanLine.replace(phoneMatch[1], '').replace(/[\-–()]/g, '').trim();
-                        extractedContacts.push({ name: contactName || manualSender || extractedSender || 'جهة تواصل', phone: phoneNum });
+                        extractedContacts.push({ name: contactName || manualOwner || extractedProjectOwner || 'جهة تواصل', phone: phoneNum });
                         return;
                     }
                 }
@@ -2882,15 +2945,13 @@
                     return;
                 }
 
-                // محاولة التقاط رقم هاتف مستقل
                 const phoneOnly = cleanLine.match(/(?:^|\s)(\+?\d{8,12})(?:\s|$)/);
                 if (phoneOnly) {
                     const contactName = cleanLine.replace(phoneOnly[1], '').replace(/[\-–()]/g, '').trim();
-                    extractedContacts.push({ name: contactName || manualSender || extractedSender || 'جهة تواصل', phone: phoneOnly[1] });
+                    extractedContacts.push({ name: contactName || manualOwner || extractedProjectOwner || 'جهة تواصل', phone: phoneOnly[1] });
                     return;
                 }
 
-                // محاولة مطابقة السطر مباشرة مع أحد أنواع الأعمال المعروفة إذا جاء كسطر مستقل
                 const matchedWork = workTypes.find(w => normalizeArabicText(w).toLowerCase() === normCleanLine);
                 if (matchedWork) {
                     extractedWorks.push(matchedWork);
@@ -2908,7 +2969,8 @@
                 if (parsedData.pn) extractedProjectName = parsedData.pn;
                 if (parsedData.cn) extractedCompanyName = parsedData.cn;
                 if (parsedData.ur !== undefined) isUrgentFlag = Boolean(parsedData.ur);
-                if (parsedData.sn) extractedSender = parsedData.sn;
+                if (parsedData.mo || parsedData.sn) extractedProjectOwner = parsedData.mo || parsedData.sn;
+                if (parsedData.sd) extractedSender = parsedData.sd;
                 if (parsedData.la) extractedArea = parsedData.la;
                 if (parsedData.ld) extractedLocDetails = parsedData.ld;
                 if (Array.isArray(parsedData.wt) && parsedData.wt.length > 0) {
@@ -2952,20 +3014,29 @@
             renderWorkTypesCheckboxes(finalWorks);
             updateMultiItemPricingUI();
 
-            // الأولوية للاسم المدخل يدوياً في خانة "منو دز هالمشروع؟" ثم المستخرج من الرسالة
-            const incomingSender = manualSender || extractedSender || getActorName();
-            tempSelectedManagers = [incomingSender];
-            if (!savedManagers.includes(incomingSender)) {
-                savedManagers.push(incomingSender);
-                saveAllToStorage();
-                populateManagerFilter();
+            // 1. تعبئة مسؤول المشروع (المسوق / الشخص اللي المشروع باسمه)
+            const finalOwner = manualOwner || extractedProjectOwner || getActorName();
+            tempSelectedManagers = [finalOwner];
+            if (!savedManagers.includes(finalOwner)) {
+                savedManagers.push(finalOwner);
             }
+
+            // 2. تعبئة المرسل (عالية / أميرة / الشخص الذي أرسل الطلب)
+            const finalSender = manualSender || extractedSender || '';
+            document.getElementById('projectSenderInput').value = finalSender;
+            if (finalSender && !savedSenders.includes(finalSender)) {
+                savedSenders.push(finalSender);
+            }
+
+            saveAllToStorage();
+            populateManagerFilter();
             renderSelectedManagers();
             renderSavedManagersChips();
+            renderSavedSendersChipsInModal();
 
             tempContacts = extractedContacts.length > 0
                 ? extractedContacts
-                : [{ name: incomingSender, phone: '' }];
+                : [{ name: finalOwner, phone: '' }];
             renderContactRows();
 
             if (extractedEmail) {
@@ -2977,11 +3048,10 @@
             }
 
             closeWhatsAppImportModal();
-            if (resolvedLoc.area) {
-                showToast(`تم استيراد المشروع وتحديد المنطقة (${resolvedLoc.area}) والبنود (${finalWorks.length}) بنجاح!`, 'success');
-            } else {
-                showToast('تم استيراد بيانات المشروع والبنود بنجاح! يرجى اختيار المنطقة من القائمة.', 'warning');
-            }
+            showToast(
+                `تم استيراد المشروع باسم (${finalOwner})${finalSender ? ` — المرسل: (${finalSender})` : ''} بنجاح!`,
+                resolvedLoc.area ? 'success' : 'warning'
+            );
         }
 
         function openProjectModal(projectId = null) {
@@ -3011,6 +3081,7 @@
 
             renderWorkTypesCheckboxes([]);
             renderSavedManagersChips();
+            renderSavedSendersChipsInModal();
 
             if (projectId) {
                 const p = projects.find(item => item.id === projectId);
@@ -3041,6 +3112,7 @@
                 tempSelectedManagers = [...(p.managers || [])];
                 renderSelectedManagers();
 
+                document.getElementById('projectSenderInput').value = p.sender || '';
                 document.getElementById('assignedDate').value = p.assignedDate || '';
                 updateAssignedDatePreview();
 
@@ -3083,6 +3155,7 @@
 
                 tempSelectedManagers = [getActorName()];
                 renderSelectedManagers();
+                document.getElementById('projectSenderInput').value = '';
 
                 tempContacts = [{ name: '', phone: '' }];
                 renderContactRows();
@@ -3183,7 +3256,7 @@
         function renderSelectedManagers() {
             const container = document.getElementById('selectedManagersContainer');
             if (tempSelectedManagers.length === 0) {
-                container.innerHTML = '<span class="text-xs text-slate-400 self-center px-1">لم يتم اختيار مسؤول بعد...</span>';
+                container.innerHTML = '<span class="text-xs text-slate-400 self-center px-1">لم يتم تحديد مسؤول المشروع بعد...</span>';
                 return;
             }
             container.innerHTML = tempSelectedManagers.map(name => `
@@ -3204,8 +3277,27 @@
                 return;
             }
             container.innerHTML = savedManagers.map(name => `
-                <button type="button" onclick="addManagerToProject('${name.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-slate-200/80 dark:bg-slate-800 hover:bg-sky-500 hover:text-white text-slate-700 dark:text-slate-300 text-xs font-semibold transition flex items-center gap-1 cursor-pointer">
-                    <i class="fa-solid fa-plus text-[10px]"></i>
+                <button type="button" onclick="addManagerToProject('${name.replace(/'/g, "\\'")}')" class="px-2 py-0.5 rounded-lg bg-slate-200/80 dark:bg-slate-800 hover:bg-sky-500 hover:text-white text-slate-700 dark:text-slate-300 text-[11px] font-semibold transition flex items-center gap-1 cursor-pointer">
+                    <i class="fa-solid fa-plus text-[9px]"></i>
+                    <span>${escapeHTML(name)}</span>
+                </button>
+            `).join('');
+        }
+
+        function renderSavedSendersChipsInModal() {
+            const container = document.getElementById('savedSendersChipsInModal');
+            if (!container) return;
+            const sendersSet = new Set(savedSenders);
+            projects.forEach(p => { if (p.sender) sendersSet.add(p.sender); });
+            const list = Array.from(sendersSet).filter(Boolean);
+
+            if (list.length === 0) {
+                container.innerHTML = '<span class="text-xs text-slate-400">لا توجد أسماء محفوظة بعد</span>';
+                return;
+            }
+            container.innerHTML = list.map(name => `
+                <button type="button" onclick="document.getElementById('projectSenderInput').value='${name.replace(/'/g, "\\'")}'" class="px-2 py-0.5 rounded-lg bg-amber-500/15 dark:bg-slate-800 hover:bg-amber-500 hover:text-white text-amber-800 dark:text-amber-300 text-[11px] font-semibold transition flex items-center gap-1 cursor-pointer">
+                    <i class="fa-solid fa-plus text-[9px]"></i>
                     <span>${escapeHTML(name)}</span>
                 </button>
             `).join('');
@@ -3336,6 +3428,11 @@
                 });
             }
 
+            const sender = (document.getElementById('projectSenderInput')?.value || '').trim();
+            if (sender && !savedSenders.includes(sender)) {
+                savedSenders.push(sender);
+            }
+
             const assignedDate = document.getElementById('assignedDate').value;
             const email = document.getElementById('contactEmail').value.trim();
             const submissionDate = document.getElementById('submissionDate').value;
@@ -3430,6 +3527,7 @@
                         isItemized,
                         itemPrices: finalItemPrices,
                         managers: managersList,
+                        sender,
                         assignedDate,
                         contacts: cleanContacts,
                         email,
@@ -3465,6 +3563,7 @@
                     isItemized,
                     itemPrices: finalItemPrices,
                     managers: managersList,
+                    sender,
                     assignedDate,
                     contacts: cleanContacts,
                     email,
@@ -3613,7 +3712,7 @@
             const managersSet = new Set(savedManagers);
             projects.forEach(p => (p.managers || []).forEach(m => managersSet.add(m)));
 
-            select.innerHTML = `<option value="ALL">كل المسؤولين</option>` +
+            select.innerHTML = `<option value="ALL">كل مسؤولي المشاريع</option>` +
                 Array.from(managersSet).map(m => `<option value="${escapeHTML(m)}">${escapeHTML(m)}</option>`).join('');
 
             if (Array.from(select.options).some(o => o.value === currentVal)) select.value = currentVal;
@@ -3790,6 +3889,7 @@
                         p.projectName,
                         p.location,
                         p.locationDetails,
+                        p.sender,
                         p.status,
                         p.contractStage,
                         p.contractNumber,
@@ -3940,116 +4040,118 @@
                             </div>
 
                             <div class="flex flex-wrap gap-1.5">
-                                ${(p.workTypes && p.workTypes.length > 0)
-                                    ? p.workTypes.map(w => {
-                                        const itemPrice = (p.isItemized && p.itemPrices && p.itemPrices[w] !== undefined)
-                                            ? ` <strong class="num-en text-sky-700 dark:text-sky-300 mr-1">(${formatKWD(p.itemPrices[w])} KWD)</strong>`
-                                            : '';
-                                        return `<span class="px-2.5 py-1 rounded-lg bg-slate-100/90 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 text-[11px] font-bold border border-slate-200/90 dark:border-slate-700/80">${escapeHTML(w)}${itemPrice}</span>`;
-                                    }).join('')
-                                    : '<span class="text-xs text-slate-400">لم يحدد نوع العمل</span>'
-                                }
-                            </div>
-
-                            <div class="p-3 rounded-xl bg-slate-50/90 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 space-y-2 text-xs">
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                                        <i class="fa-solid fa-user-tie text-sky-600 dark:text-sky-500"></i> المسؤول:
-                                    </span>
-                                    <span class="font-bold text-slate-800 dark:text-slate-200 text-left">
-                                        ${(p.managers && p.managers.length > 0) ? escapeHTML(p.managers.join(' ، ')) : 'غير محدد'}
-                                    </span>
-                                </div>
-
-                                ${p.assignedDate ? `
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                                        <i class="fa-solid fa-calendar-check text-indigo-600 dark:text-indigo-500"></i> تاريخ التكليف:
-                                    </span>
-                                    <span class="font-semibold text-slate-700 dark:text-slate-300">
-                                        <span class="num-en">${escapeHTML(p.assignedDate)}</span> <span class="text-[11px] text-indigo-600 dark:text-indigo-400">(${escapeHTML(getRelativeDaysArabic(p.assignedDate))})</span>
-                                    </span>
-                                </div>` : ''}
-
-                                ${(p.contacts && p.contacts.length > 0) ? `
-                                <div class="pt-1 border-t border-slate-200/80 dark:border-slate-700/70 space-y-1">
-                                    ${p.contacts.map(c => `
-                                        <div class="flex items-center justify-between">
-                                            <span class="text-slate-600 dark:text-slate-300 font-semibold"><i class="fa-solid fa-phone text-teal-600 dark:text-teal-500 text-[10px] ml-1"></i> ${escapeHTML(c.name || 'جهة تواصل')}</span>
-                                            ${c.phone ? `<a href="tel:${escapeHTML(c.phone)}" class="num-en font-bold text-sky-700 dark:text-sky-400 hover:underline">${escapeHTML(c.phone)}</a>` : ''}
-                                        </div>
-                                    `).join('')}
-                                </div>` : ''}
-
-                                <div class="pt-1.5 border-t border-slate-200/80 dark:border-slate-700/70 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-                                    <span class="flex items-center gap-1">
-                                        <i class="fa-solid fa-user-pen text-emerald-600 dark:text-emerald-500"></i>
-                                        <span>أضافه: <strong class="text-slate-800 dark:text-slate-200">${escapeHTML(creatorName)}</strong></span>
-                                    </span>
-                                    ${updaterName !== creatorName ? `
-                                        <span>عدّله: <strong class="text-amber-600 dark:text-amber-400">${escapeHTML(updaterName)}</strong></span>
-                                    ` : ''}
-                                </div>
+                                ${(p.workTypes || []).length > 0 ? p.workTypes.map(w => {
+                                    const itemPriceVal = p.isItemized && p.itemPrices && p.itemPrices[w] !== undefined ? ` (${formatKWD(p.itemPrices[w])})` : '';
+                                    return `<span class="px-2.5 py-1 rounded-lg bg-slate-100/90 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[11px] font-bold border border-slate-200 dark:border-slate-700">${escapeHTML(w)}${escapeHTML(itemPriceVal)}</span>`;
+                                }).join('') : '<span class="text-xs text-slate-400">لم يحدد نوع العمل</span>'}
                             </div>
 
                             ${contractBannerHtml}
 
-                            ${p.status === 'ملغي' && p.cancelReason ? `
-                                <div class="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-700 dark:text-rose-300">
-                                    <strong>سبب الإلغاء:</strong> ${escapeHTML(p.cancelReason)}
+                            <!-- مسؤول المشروع + المرسل -->
+                            <div class="p-3 rounded-xl bg-slate-50/90 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 space-y-2 text-xs">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-slate-500 dark:text-slate-400 flex items-center gap-1.5 font-semibold shrink-0">
+                                        <i class="fa-solid fa-user-tie text-sky-500"></i> مسؤول المشروع:
+                                    </span>
+                                    <span class="font-extrabold text-sky-800 dark:text-sky-300 text-left truncate">
+                                        ${(p.managers && p.managers.length > 0) ? escapeHTML(p.managers.join('، ')) : 'غير محدد'}
+                                    </span>
                                 </div>
-                            ` : ''}
-                        </div>
-
-                        <div class="pt-3 border-t border-slate-200/80 dark:border-slate-800 space-y-3">
-                            <div class="flex items-center justify-between">
-                                <div>
-                                    <span class="text-[11px] text-slate-400 block">${p.isItemized ? 'إجمالي عرض السعر (مجموع البنود)' : 'قيمة عرض السعر'}</span>
-                                    ${hasPrice
-                                        ? `<span class="text-lg font-black num-en text-slate-900 dark:text-white">${formatKWD(p.currentAmount)} <small class="text-xs font-bold text-sky-600 dark:text-sky-400">KWD</small></span>`
-                                        : (hasExcavation
-                                            ? `<span class="text-xs font-extrabold text-amber-600 dark:text-amber-400 flex items-center gap-1"><i class="fa-solid fa-layer-group"></i> عرض أنواع حفر (بانتظار اعتماد بند)</span>`
-                                            : `<span class="text-xs font-extrabold text-red-600 dark:text-red-500 flex items-center gap-1"><i class="fa-solid fa-circle-exclamation"></i> بانتظار التسعير</span>`
-                                        )
-                                    }
+                                <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-200/60 dark:border-slate-700/60">
+                                    <span class="text-slate-500 dark:text-slate-400 flex items-center gap-1.5 font-semibold shrink-0">
+                                        <i class="fa-solid fa-paper-plane text-amber-500"></i> المرسل:
+                                    </span>
+                                    <span class="font-extrabold text-amber-700 dark:text-amber-300 text-left truncate">
+                                        ${p.sender ? escapeHTML(p.sender) : 'غير محدد'}
+                                    </span>
                                 </div>
-
-                                ${hasRevisions ? `
-                                    <button onclick="openDetailsModal('${p.id}')" class="px-2.5 py-1 rounded-lg bg-purple-500/15 text-purple-700 dark:text-purple-300 text-[11px] font-bold hover:bg-purple-500/25 cursor-pointer">
-                                        <i class="fa-solid fa-history ml-1"></i> ${p.priceHistory.length} أسعار مسجلة
-                                    </button>
+                                ${p.assignedDate ? `
+                                    <div class="flex items-center justify-between text-[11px] pt-1 border-t border-slate-200/60 dark:border-slate-700/60">
+                                        <span class="text-slate-500 dark:text-slate-400">تاريخ الاستلام:</span>
+                                        <span class="font-bold text-indigo-600 dark:text-indigo-400">
+                                            <span class="num-en">${escapeHTML(p.assignedDate)}</span> (${escapeHTML(getRelativeDaysArabic(p.assignedDate))})
+                                        </span>
+                                    </div>
                                 ` : ''}
                             </div>
 
-                            <div class="flex items-center justify-between gap-2">
-                                ${readOnly ? `
-                                    <span class="flex-1 px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-extrabold text-slate-600 dark:text-slate-300 text-center">
-                                        ${escapeHTML(p.status)}
-                                    </span>
-                                ` : `
-                                    <select onchange="quickUpdateStatus('${p.id}', this.value)" class="flex-1 px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold outline-none focus:border-sky-500 cursor-pointer">
-                                        <option value="جديد" ${p.status === 'جديد' ? 'selected' : ''}>🔴 جديد</option>
-                                        <option value="قيد التسعير" ${p.status === 'قيد التسعير' ? 'selected' : ''}>🟡 قيد التسعير</option>
-                                        <option value="تم تقديم العرض" ${p.status === 'تم تقديم العرض' ? 'selected' : ''}>🔵 تم تقديم العرض</option>
-                                        <option value="تحديث عرض السعر" ${p.status === 'تحديث عرض السعر' ? 'selected' : ''}>🟣 تحديث عرض السعر</option>
-                                        <option value="مرسي" ${p.status === 'مرسي' ? 'selected' : ''}>🟢 مرسي</option>
-                                        <option value="ملغي" ${p.status === 'ملغي' ? 'selected' : ''}>⚫ ملغي</option>
-                                    </select>
-                                `}
-
-                                <div class="flex items-center gap-1.5">
-                                    <button onclick="openDetailsModal('${p.id}')" title="التفاصيل والطباعة" class="w-9 h-9 rounded-xl bg-sky-500/10 hover:bg-sky-600 text-sky-600 dark:text-sky-400 hover:text-white flex items-center justify-center transition cursor-pointer">
-                                        <i class="fa-solid fa-eye"></i>
-                                    </button>
-                                    ${!readOnly ? `
-                                        <button onclick="openProjectModal('${p.id}')" title="تعديل المشروع" class="w-9 h-9 rounded-xl bg-amber-500/10 hover:bg-amber-500 text-amber-600 dark:text-amber-400 hover:text-white flex items-center justify-center transition cursor-pointer">
-                                            <i class="fa-solid fa-pen-to-square"></i>
-                                        </button>
-                                        <button onclick="askDeleteProject('${p.id}')" title="حذف المشروع" class="w-9 h-9 rounded-xl bg-red-500/10 hover:bg-red-600 text-red-500 hover:text-white flex items-center justify-center transition cursor-pointer">
-                                            <i class="fa-solid fa-trash-can"></i>
-                                        </button>
-                                    ` : ''}
+                            ${p.status === 'ملغي' && p.cancelReason ? `
+                                <div class="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-700 dark:text-rose-300">
+                                    <strong><i class="fa-solid fa-circle-info ml-1"></i> سبب الإلغاء:</strong> ${escapeHTML(p.cancelReason)}
                                 </div>
+                            ` : ''}
+
+                            <div class="p-3 rounded-xl bg-gradient-to-l from-sky-500/10 via-blue-500/5 to-transparent border border-sky-500/25 flex items-center justify-between">
+                                <div>
+                                    <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">
+                                        ${hasRevisions ? `أحدث عرض سعر (تحديث ${p.priceHistory.length - 1})` : 'قيمة عرض السعر'}
+                                    </span>
+                                    ${hasPrice
+                                        ? `<span class="text-lg font-black num-en text-slate-900 dark:text-white">${formatKWD(p.currentAmount)} <small class="text-xs font-bold text-sky-600 dark:text-sky-400">KWD</small></span>`
+                                        : (hasExcavation
+                                            ? `<span class="text-xs font-extrabold text-amber-600 dark:text-amber-400 flex items-center gap-1"><i class="fa-solid fa-layer-group"></i> متعددة (أعمال حفر)</span>`
+                                            : `<span class="text-xs font-bold text-red-500">لم يُسعّر بعد</span>`
+                                        )
+                                    }
+                                </div>
+                                ${p.submissionDate ? `
+                                    <div class="text-left">
+                                        <span class="text-[10px] text-slate-400 block">تاريخ التقديم</span>
+                                        <span class="text-xs font-bold num-en text-slate-700 dark:text-slate-300">${escapeHTML(p.submissionDate)}</span>
+                                    </div>
+                                ` : ''}
+                            </div>
+
+                            ${hasRevisions ? `
+                                <div class="text-[11px] text-purple-700 dark:text-purple-300 bg-purple-500/10 px-3 py-1.5 rounded-lg flex items-center justify-between font-bold">
+                                    <span><i class="fa-solid fa-clock-rotate-left ml-1"></i> السعر الأصلي: <span class="num-en">${formatKWD(p.priceHistory[0].amount)}</span> KWD</span>
+                                    <button onclick="openDetailsModal('${p.id}')" class="underline hover:text-purple-500 cursor-pointer">عرض السجل (${p.priceHistory.length})</button>
+                                </div>
+                            ` : ''}
+
+                            <div class="pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                                <span class="flex items-center gap-1">
+                                    <i class="fa-solid fa-user-pen text-sky-500"></i>
+                                    <span>سجّله: <strong class="text-slate-700 dark:text-slate-200">${escapeHTML(creatorName)}</strong></span>
+                                </span>
+                                ${updaterName !== creatorName ? `
+                                    <span class="flex items-center gap-1">
+                                        <i class="fa-solid fa-pen-clip text-amber-500"></i>
+                                        <span>عدّله: <strong class="text-slate-700 dark:text-slate-200">${escapeHTML(updaterName)}</strong></span>
+                                    </span>
+                                ` : ''}
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+                            ${readOnly ? `
+                                <span class="text-[11px] font-bold text-slate-400 flex items-center gap-1">
+                                    <i class="fa-solid fa-eye text-sky-500"></i> وضع العرض والطباعة فقط
+                                </span>
+                            ` : `
+                                <select onchange="quickUpdateStatus('${p.id}', this.value)" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 outline-none focus:border-sky-500 cursor-pointer">
+                                    <option value="جديد" ${p.status === 'جديد' ? 'selected' : ''}>🔴 جديد</option>
+                                    <option value="قيد التسعير" ${p.status === 'قيد التسعير' ? 'selected' : ''}>🟡 قيد التسعير</option>
+                                    <option value="تم تقديم العرض" ${p.status === 'تم تقديم العرض' ? 'selected' : ''}>🔵 تم التقديم</option>
+                                    <option value="تحديث عرض السعر" ${p.status === 'تحديث عرض السعر' ? 'selected' : ''}>🟣 تحديث سعر</option>
+                                    <option value="مرسي" ${p.status === 'مرسي' ? 'selected' : ''}>🟢 مرسي</option>
+                                    <option value="ملغي" ${p.status === 'ملغي' ? 'selected' : ''}>⚫ ملغي</option>
+                                </select>
+                            `}
+
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="openDetailsModal('${p.id}')" title="التفاصيل وطباعة PDF" class="w-8 h-8 rounded-xl bg-sky-500/10 hover:bg-sky-500 text-sky-600 dark:text-sky-400 hover:text-white flex items-center justify-center transition cursor-pointer">
+                                    <i class="fa-solid fa-eye text-xs"></i>
+                                </button>
+                                ${readOnly ? '' : `
+                                    <button onclick="openProjectModal('${p.id}')" title="تعديل المشروع" class="w-8 h-8 rounded-xl bg-amber-500/10 hover:bg-amber-500 text-amber-600 dark:text-amber-400 hover:text-white flex items-center justify-center transition cursor-pointer">
+                                        <i class="fa-solid fa-pen-to-square text-xs"></i>
+                                    </button>
+                                    <button onclick="askDeleteProject('${p.id}')" title="حذف المشروع" class="w-8 h-8 rounded-xl bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white flex items-center justify-center transition cursor-pointer">
+                                        <i class="fa-solid fa-trash-can text-xs"></i>
+                                    </button>
+                                `}
                             </div>
                         </div>
                     </article>
@@ -4062,22 +4164,20 @@
                 const isSuperUrgent = Boolean(p.isUrgent) && p.status !== 'ملغي' && p.status !== 'مرسي';
                 const hasPrice = p.currentAmount !== '' && p.currentAmount !== undefined && p.currentAmount !== null;
                 const hasExcavation = isExcavationWorkList(p.workTypes);
-                const rowHighlight = deadlineInfo.isDueSoon
-                    ? 'bg-orange-50/70 dark:bg-orange-950/25'
-                    : (isSuperUrgent
-                        ? 'bg-rose-50/70 dark:bg-rose-950/25'
-                        : (p.status === 'جديد'
-                            ? 'bg-red-50/40 dark:bg-red-950/15'
-                            : (p.status === 'قيد التسعير' ? 'bg-amber-50/40 dark:bg-amber-950/15' : '')));
                 const creatorName = p.createdBy || 'م. أمير';
                 const updaterName = p.updatedBy || creatorName;
+                const rowHighlight = deadlineInfo.isDueSoon
+                    ? 'bg-orange-50/70 dark:bg-orange-950/30 border-r-4 border-r-orange-500'
+                    : (isSuperUrgent
+                        ? 'bg-rose-50/70 dark:bg-rose-950/30 border-r-4 border-r-rose-600'
+                        : (p.status === 'جديد' ? 'bg-red-50/40 dark:bg-red-950/20' : (p.status === 'قيد التسعير' ? 'bg-amber-50/40 dark:bg-amber-950/20' : '')));
 
                 return `
                     <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/60 transition ${rowHighlight}">
-                        <td class="py-3.5 px-4 font-extrabold num-en text-sky-700 dark:text-sky-400 whitespace-nowrap">
+                        <td class="py-3.5 px-4 font-black num-en text-xs text-sky-700 dark:text-sky-400 whitespace-nowrap">
                             <div>${escapeHTML(p.quotationCode)}</div>
-                            ${isSuperUrgent ? `<span class="mt-1 inline-block px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-black super-badge-pulse">🔥 مستعجل جداً</span>` : ''}
-                            ${deadlineInfo.isDueSoon ? `<span class="mt-1 inline-block px-2 py-0.5 rounded ${deadlineInfo.isOverdue ? 'bg-rose-600' : 'bg-orange-500'} text-white text-[10px] font-black badge-pulse">⏳ ${escapeHTML(deadlineInfo.label)}</span>` : ''}
+                            ${isSuperUrgent ? `<span class="inline-block mt-1 px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-black">🔥 مستعجل جداً</span>` : ''}
+                            ${deadlineInfo.isDueSoon ? `<span class="inline-block mt-1 px-2 py-0.5 rounded ${deadlineInfo.isOverdue ? 'bg-rose-600' : 'bg-orange-500'} text-white text-[10px] font-black">⏳ ${escapeHTML(deadlineInfo.label)}</span>` : ''}
                         </td>
                         <td class="py-3.5 px-4">
                             <div class="font-bold text-slate-900 dark:text-white">${escapeHTML(p.projectName)}</div>
@@ -4086,21 +4186,22 @@
                         <td class="py-3.5 px-4">
                             <div class="flex flex-wrap gap-1 max-w-xs">
                                 ${(p.workTypes || []).map(w => {
-                                    const ip = (p.isItemized && p.itemPrices && p.itemPrices[w] !== undefined) ? `: ${formatKWD(p.itemPrices[w])}` : '';
-                                    return `<span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold">${escapeHTML(w)}${ip}</span>`;
+                                    const ip = p.isItemized && p.itemPrices && p.itemPrices[w] !== undefined ? `: ${formatKWD(p.itemPrices[w])}` : '';
+                                    return `<span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold">${escapeHTML(w)}${escapeHTML(ip)}</span>`;
                                 }).join('')}
                             </div>
                         </td>
                         <td class="py-3.5 px-4 text-xs">
-                            <div class="font-bold">${(p.managers || []).join(' ، ') || '-'}</div>
-                            ${p.assignedDate ? `<div class="text-slate-400 num-en mt-0.5">${escapeHTML(p.assignedDate)}</div>` : ''}
+                            <div class="font-extrabold text-sky-700 dark:text-sky-300"><i class="fa-solid fa-user-tie ml-1"></i>${escapeHTML((p.managers || []).join('، ') || 'غير محدد')}</div>
+                            <div class="font-bold text-amber-700 dark:text-amber-300 mt-0.5"><i class="fa-solid fa-paper-plane ml-1"></i>المرسل: ${escapeHTML(p.sender || 'غير محدد')}</div>
+                            ${p.assignedDate ? `<div class="text-slate-400 num-en text-[11px] mt-0.5">${escapeHTML(p.assignedDate)}</div>` : ''}
                         </td>
-                        <td class="py-3.5 px-4 whitespace-nowrap">
+                        <td class="py-3.5 px-4 font-black num-en text-sm whitespace-nowrap">
                             ${hasPrice
-                                ? `<span class="font-extrabold num-en text-slate-900 dark:text-white">${formatKWD(p.currentAmount)} KWD</span>`
+                                ? `${formatKWD(p.currentAmount)} <span class="text-xs text-sky-500">KWD</span>`
                                 : (hasExcavation
-                                    ? `<span class="text-xs font-bold text-amber-600 dark:text-amber-400">عرض أنواع حفر (مفتوح)</span>`
-                                    : `<span class="text-xs font-bold text-red-500">غير مسعّر</span>`
+                                    ? '<span class="text-amber-600 dark:text-amber-400 text-xs font-extrabold">متعددة (حفر)</span>'
+                                    : '<span class="text-red-500 text-xs">لم يُسعّر</span>'
                                 )
                             }
                         </td>
@@ -4108,29 +4209,26 @@
                             <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold border inline-flex items-center gap-1 ${st.badgeClass}">
                                 <i class="fa-solid ${st.icon}"></i> ${escapeHTML(p.status)}
                             </span>
-                            ${p.status === 'مرسي' ? `
-                                <div class="mt-1 space-y-0.5">
-                                    <div class="text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300">
-                                        العقد: ${escapeHTML(p.contractStage || 'بانتظار إرسال العقد')}
-                                    </div>
-                                    <div class="text-[11px] font-bold text-sky-700 dark:text-sky-300">
-                                        التنفيذ: ${escapeHTML(p.executionStatus || 'قيد التحضير والتجهيز')}
-                                    </div>
-                                    ${p.expectedCompletionDate ? `<div class="text-[10px] font-bold text-slate-500 dark:text-slate-400">التسليم: <span class="num-en">${escapeHTML(p.expectedCompletionDate)}</span></div>` : ''}
-                                </div>
-                            ` : ''}
+                            ${p.status === 'مرسي' && p.contractStage ? `<div class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 mt-1"><i class="fa-solid fa-file-contract ml-1"></i>${escapeHTML(p.contractStage)}</div>` : ''}
+                            ${p.status === 'مرسي' && p.executionStatus ? `<div class="text-[10px] font-bold text-sky-600 dark:text-sky-400 mt-0.5"><i class="fa-solid fa-helmet-safety ml-1"></i>${escapeHTML(p.executionStatus)}</div>` : ''}
                         </td>
                         <td class="py-3.5 px-4 text-xs">
                             <div class="font-bold text-slate-700 dark:text-slate-200">${escapeHTML(creatorName)}</div>
-                            ${updaterName !== creatorName ? `<div class="text-[11px] text-amber-600 dark:text-amber-400">تحديث: ${escapeHTML(updaterName)}</div>` : ''}
+                            ${updaterName !== creatorName ? `<div class="text-[11px] text-amber-600 dark:text-amber-400">تعديل: ${escapeHTML(updaterName)}</div>` : ''}
                         </td>
-                        <td class="py-3.5 px-4 text-center whitespace-nowrap">
-                            <div class="inline-flex items-center gap-1">
-                                <button onclick="openDetailsModal('${p.id}')" class="w-8 h-8 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 hover:bg-sky-600 hover:text-white transition cursor-pointer"><i class="fa-solid fa-eye"></i></button>
-                                ${!readOnly ? `
-                                    <button onclick="openProjectModal('${p.id}')" class="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500 hover:text-white transition cursor-pointer"><i class="fa-solid fa-pen"></i></button>
-                                    <button onclick="askDeleteProject('${p.id}')" class="w-8 h-8 rounded-lg bg-red-500/10 text-red-500 hover:bg-red-600 hover:text-white transition cursor-pointer"><i class="fa-solid fa-trash"></i></button>
-                                ` : ''}
+                        <td class="py-3.5 px-4">
+                            <div class="flex items-center justify-center gap-1.5">
+                                <button onclick="openDetailsModal('${p.id}')" class="w-8 h-8 rounded-lg bg-sky-500/10 hover:bg-sky-500 text-sky-600 dark:text-sky-400 hover:text-white flex items-center justify-center transition cursor-pointer" title="عرض وطباعة">
+                                    <i class="fa-solid fa-eye text-xs"></i>
+                                </button>
+                                ${readOnly ? '' : `
+                                    <button onclick="openProjectModal('${p.id}')" class="w-8 h-8 rounded-lg bg-amber-500/10 hover:bg-amber-500 text-amber-600 dark:text-amber-400 hover:text-white flex items-center justify-center transition cursor-pointer" title="تعديل">
+                                        <i class="fa-solid fa-pen-to-square text-xs"></i>
+                                    </button>
+                                    <button onclick="askDeleteProject('${p.id}')" class="w-8 h-8 rounded-lg bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white flex items-center justify-center transition cursor-pointer" title="حذف">
+                                        <i class="fa-solid fa-trash-can text-xs"></i>
+                                    </button>
+                                `}
                             </div>
                         </td>
                     </tr>
@@ -4139,7 +4237,7 @@
         }
 
         // ============================================================
-        // 3. بطاقة الطباعة المفردة الأنيقة (بدون أي خانة أرقام تواصل)
+        // 3. الطباعة الرسمية المنظمة (بطاقة المشروع المفردة + الكشف العام للمسؤول)
         // ============================================================
         function openDetailsModal(projectId) {
             const p = projects.find(item => item.id === projectId);
@@ -4147,198 +4245,143 @@
 
             const hasPrice = p.currentAmount !== '' && p.currentAmount !== undefined && p.currentAmount !== null;
             const hasExcavation = isExcavationWorkList(p.workTypes);
-            const printArea = document.getElementById('printArea');
-            const isSuperUrgent = Boolean(p.isUrgent) && p.status !== 'ملغي' && p.status !== 'مرسي';
-            const deadlineInfo = getProjectDeadlineInfo(p);
-            const creatorName = p.createdBy || 'م. أمير';
-            const updaterName = p.updatedBy || creatorName;
+            const hasItemizedPrices = p.isItemized && p.itemPrices && Object.keys(p.itemPrices).length > 0;
             const printedBy = getActorName();
-            const printTimestamp = formatDateTimeDisplay(new Date());
+            const printDateTime = new Date().toLocaleDateString('en-GB', { year: 'numeric', month: '2-digit', day: '2-digit' });
 
-            let contractPrintSection = '';
-            if (p.status === 'مرسي') {
-                const execStatus = p.executionStatus || 'قيد التحضير والتجهيز للموقع (لم يُباشر التنفيذ بعد)';
-                contractPrintSection = `
-                    <div class="print-card-box p-4 rounded-2xl bg-emerald-50 border border-emerald-300 space-y-2.5 text-xs">
-                        <div class="flex items-center justify-between flex-wrap gap-2 border-b border-emerald-200 pb-2">
-                            <span class="font-black text-emerald-900 text-sm flex items-center gap-1.5">
-                                <i class="fa-solid fa-file-contract text-emerald-700"></i>
-                                <span>موقف التعاقد والبرنامج التنفيذي</span>
-                            </span>
-                            <span class="px-3 py-1 rounded-full bg-emerald-700 text-white font-black">${escapeHTML(p.contractStage || 'بانتظار إرسال العقد')}</span>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-slate-800">
-                            <div><span class="text-slate-500">مرجع / رقم العقد:</span> <strong class="num-en font-extrabold">${p.contractNumber ? escapeHTML(p.contractNumber) : 'قيد الإصدار'}</strong></div>
-                            <div><span class="text-slate-500">تاريخ التحديث:</span> <strong class="num-en">${escapeHTML(p.contractDate || 'غير محدد')}</strong></div>
-                            <div class="sm:col-span-2"><span class="text-slate-500">الموقف التنفيذي الحالي:</span> <strong class="text-sky-900 font-black">${escapeHTML(execStatus)}</strong></div>
-                            ${p.executionStartDate ? `<div><span class="text-slate-500">تاريخ المباشرة:</span> <strong class="num-en">${escapeHTML(p.executionStartDate)}</strong></div>` : ''}
-                            ${p.expectedCompletionDate ? `<div><span class="text-slate-500">الإنجاز التقديري:</span> <strong class="num-en text-emerald-900">${escapeHTML(p.expectedCompletionDate)}</strong></div>` : ''}
-                        </div>
-                        ${deadlineInfo.isDueSoon ? `<div class="p-2 rounded-lg bg-orange-100 border border-orange-300 text-orange-900 font-extrabold">تنبيه الجدول الزمني: ${escapeHTML(deadlineInfo.label)}</div>` : ''}
-                        ${p.contractDetails ? `<p class="text-slate-800 pt-2 border-t border-emerald-200 leading-relaxed"><strong>تفاصيل التعاقد والتنفيذ:</strong> ${maskNumbersInTextForPrint(p.contractDetails)}</p>` : ''}
-                    </div>
-                `;
-            }
-
+            const printArea = document.getElementById('printArea');
             printArea.innerHTML = `
-                <!-- ترويسة الطباعة الفاخرة -->
-                <div class="print-header-banner bg-gradient-to-l from-slate-900 via-sky-900 to-blue-800 text-white rounded-2xl p-5 shadow-sm">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div class="flex items-center gap-3.5">
-                            <div class="w-12 h-12 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center text-white text-2xl shrink-0">
-                                <i class="fa-solid fa-compass-drafting"></i>
-                            </div>
-                            <div>
-                                <h2 class="text-lg sm:text-xl font-black tracking-tight text-white">شركة الراي الهندسية لتشييد و تشطيب المباني</h2>
-                                <p class="text-xs text-sky-200 font-bold mt-0.5">بطاقة تفاصيل عرض السعر والمواصفات الهندسية للمشروع</p>
-                            </div>
-                        </div>
-                        <div class="text-right sm:text-left bg-white/10 border border-white/20 rounded-xl px-4 py-2.5 shrink-0">
-                            <span class="text-[10px] text-sky-200 block font-bold">رقم المرجع (Quotation No)</span>
-                            <span class="text-lg font-black num-en text-white">${escapeHTML(p.quotationCode)}</span>
-                            <span class="block text-[10px] text-sky-100 num-en mt-0.5">${escapeHTML(printTimestamp)}</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- بطاقة العنوان الرئيسي للمشروع والحالة -->
-                <div class="print-card-box p-5 rounded-2xl bg-slate-50 border-r-4 border-r-sky-600 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="print-doc-header flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                        <span class="text-[11px] font-bold text-slate-500 block mb-0.5">اسم المشروع / البيان</span>
-                        <h3 class="text-lg font-black text-slate-900 leading-snug">${escapeHTML(p.projectName)}</h3>
-                        <p class="text-xs font-bold text-slate-600 mt-1.5 flex items-center gap-1.5">
-                            <i class="fa-solid fa-location-dot text-rose-600"></i>
-                            <span>الموقع: ${escapeHTML(p.location)} ${p.locationDetails ? `— ${escapeHTML(p.locationDetails)}` : ''}</span>
-                        </p>
+                        <h2 class="text-xl font-black text-slate-900">شركة الراي الهندسية لتشييد و تشطيب المباني</h2>
+                        <p class="text-xs font-bold text-slate-600 mt-1">بطاقة متابعة مشروع وعرض سعر رسمية</p>
                     </div>
-                    <div class="flex flex-col items-start sm:items-end gap-1.5 shrink-0">
-                        <span class="px-3.5 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-extrabold shadow-sm">
-                            الحالة: ${escapeHTML(p.status)}
-                        </span>
-                        ${isSuperUrgent ? `<span class="px-3 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-black">أولوية: مستعجل جداً</span>` : ''}
+                    <div class="text-right sm:text-left">
+                        <div class="inline-block px-3.5 py-1.5 rounded-lg border-2 border-slate-900 bg-slate-50">
+                            <span class="text-[11px] font-bold text-slate-500 block">كود عرض السعر</span>
+                            <span class="text-base font-black num-en text-slate-900">${escapeHTML(p.quotationCode)}</span>
+                        </div>
                     </div>
                 </div>
 
-                <!-- بيانات التكليف والتواريخ -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-                    <div class="print-card-box p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-                        <div class="text-xs font-black text-sky-800 border-b border-slate-200 pb-1.5 flex items-center gap-1.5">
-                            <i class="fa-solid fa-user-tie text-sky-600"></i>
-                            <span>الإشراف والمتابعة الهندسية</span>
-                        </div>
-                        <p class="text-xs text-slate-700"><span class="text-slate-500">المسؤول عن المشروع:</span> <strong class="text-slate-900">${(p.managers || []).join(' ، ') || 'غير محدد'}</strong></p>
-                        <p class="text-xs text-slate-700"><span class="text-slate-500">تاريخ استلام الطلب:</span> <strong class="num-en text-slate-900">${escapeHTML(formatDateNice(p.assignedDate))}</strong></p>
-                    </div>
+                <!-- جدول البيانات الأساسية للمشروع -->
+                <table class="w-full text-right border-collapse border border-slate-300 text-xs">
+                    <tbody>
+                        <tr class="border-b border-slate-300">
+                            <th class="py-2.5 px-3 bg-slate-100 font-extrabold text-slate-700 w-1/4 border-l border-slate-300">اسم المشروع</th>
+                            <td class="py-2.5 px-3 font-black text-sm text-slate-900" colspan="3">${escapeHTML(p.projectName)}</td>
+                        </tr>
+                        <tr class="border-b border-slate-300">
+                            <th class="py-2.5 px-3 bg-slate-100 font-extrabold text-slate-700 border-l border-slate-300">مسؤول المشروع</th>
+                            <td class="py-2.5 px-3 font-extrabold text-slate-900 border-l border-slate-300">${escapeHTML((p.managers || []).join('، ') || 'غير محدد')}</td>
+                            <th class="py-2.5 px-3 bg-slate-100 font-extrabold text-slate-700 w-1/5 border-l border-slate-300">المرسل</th>
+                            <td class="py-2.5 px-3 font-bold text-slate-800">${escapeHTML(p.sender || 'غير محدد')}</td>
+                        </tr>
+                        <tr class="border-b border-slate-300">
+                            <th class="py-2.5 px-3 bg-slate-100 font-extrabold text-slate-700 border-l border-slate-300">الموقع والمنطقة</th>
+                            <td class="py-2.5 px-3 font-bold text-slate-900 border-l border-slate-300">${escapeHTML(p.location)} ${p.locationDetails ? `- ${escapeHTML(p.locationDetails)}` : ''}</td>
+                            <th class="py-2.5 px-3 bg-slate-100 font-extrabold text-slate-700 border-l border-slate-300">حالة المشروع</th>
+                            <td class="py-2.5 px-3 font-black text-slate-900">${escapeHTML(p.status)}</td>
+                        </tr>
+                        <tr class="border-b border-slate-300">
+                            <th class="py-2.5 px-3 bg-slate-100 font-extrabold text-slate-700 border-l border-slate-300">تاريخ الاستلام</th>
+                            <td class="py-2.5 px-3 num-en font-bold text-slate-800 border-l border-slate-300">${escapeHTML(formatDateNice(p.assignedDate))}</td>
+                            <th class="py-2.5 px-3 bg-slate-100 font-extrabold text-slate-700 border-l border-slate-300">تاريخ تقديم العرض</th>
+                            <td class="py-2.5 px-3 num-en font-bold text-slate-800">${escapeHTML(formatDateNice(p.submissionDate))}</td>
+                        </tr>
+                        <tr>
+                            <th class="py-2.5 px-3 bg-slate-100 font-extrabold text-slate-700 border-l border-slate-300">قيمة عرض السعر</th>
+                            <td class="py-2.5 px-3 font-black text-sm text-slate-900" colspan="3">
+                                ${hasPrice
+                                    ? `<span class="num-en">${formatKWD(p.currentAmount)} KWD</span>`
+                                    : (hasExcavation ? 'عرض سعر متعدد الأنواع (أعمال حفر)' : 'لم يتم التسعير بعد')
+                                }
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
 
-                    <div class="print-card-box p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-                        <div class="text-xs font-black text-sky-800 border-b border-slate-200 pb-1.5 flex items-center gap-1.5">
-                            <i class="fa-solid fa-calendar-check text-sky-600"></i>
-                            <span>بيانات التسعير والتسجيل</span>
-                        </div>
-                        <p class="text-xs text-slate-700"><span class="text-slate-500">تاريخ تقديم العرض:</span> <strong class="num-en text-slate-900">${escapeHTML(formatDateNice(p.submissionDate))}</strong></p>
-                        <p class="text-xs text-slate-700"><span class="text-slate-500">إعداد وتسجيل:</span> <strong class="text-slate-900">${escapeHTML(creatorName)}</strong> ${updaterName !== creatorName ? `<span class="text-slate-500">| تحديث: <strong>${escapeHTML(updaterName)}</strong></span>` : ''}</p>
-                    </div>
-                </div>
-
-                ${contractPrintSection}
-
-                <!-- جدول أنواع الأعمال والبنود -->
-                <div class="print-card-box p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
-                    <h4 class="font-black text-xs text-sky-900 flex items-center gap-1.5">
-                        <i class="fa-solid fa-helmet-safety text-amber-600"></i>
-                        <span>نطاق الأعمال والبنود المشمولة في العرض</span>
-                    </h4>
-                    ${p.isItemized && p.itemPrices && Object.keys(p.itemPrices).length > 0 ? `
-                        <table class="w-full text-xs border border-slate-300 rounded-xl overflow-hidden bg-white">
-                            <thead class="bg-slate-800 text-white">
-                                <tr>
-                                    <th class="p-2.5 text-center border border-slate-700 w-12">#</th>
-                                    <th class="p-2.5 text-right border border-slate-700">البند / نوع العمل</th>
-                                    <th class="p-2.5 text-right border border-slate-700 w-40">القيمة (KWD)</th>
+                <!-- الأعمال المطلوبة -->
+                <div class="print-card-box p-3.5 rounded-lg border border-slate-300 space-y-2">
+                    <h4 class="text-xs font-extrabold text-slate-800 border-b border-slate-200 pb-1.5">نطاق الأعمال والبنود المطلوبة:</h4>
+                    ${hasItemizedPrices ? `
+                        <table class="w-full text-right border-collapse border border-slate-200 text-xs">
+                            <thead>
+                                <tr class="bg-slate-100">
+                                    <th class="py-2 px-3 border border-slate-200 font-extrabold">البند / نوع العمل</th>
+                                    <th class="py-2 px-3 border border-slate-200 font-extrabold">السعر (KWD)</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                ${(p.workTypes || []).map((w, idx) => `
-                                    <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50'}">
-                                        <td class="p-2.5 text-center border border-slate-300 font-bold num-en">${idx + 1}</td>
-                                        <td class="p-2.5 border border-slate-300 font-bold text-slate-900">${escapeHTML(w)}</td>
-                                        <td class="p-2.5 border border-slate-300 font-extrabold num-en text-sky-800">${p.itemPrices[w] !== undefined ? formatKWD(p.itemPrices[w]) + ' KWD' : '-'}</td>
+                                ${(p.workTypes || []).map(w => `
+                                    <tr>
+                                        <td class="py-1.5 px-3 border border-slate-200 font-bold">${escapeHTML(w)}</td>
+                                        <td class="py-1.5 px-3 border border-slate-200 num-en font-extrabold">${p.itemPrices[w] !== undefined ? formatKWD(p.itemPrices[w]) + ' KWD' : '-'}</td>
                                     </tr>
                                 `).join('')}
                             </tbody>
                         </table>
                     ` : `
-                        <div class="flex flex-wrap gap-2">
-                            ${(p.workTypes && p.workTypes.length > 0)
-                                ? p.workTypes.map(w => `<span class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-extrabold text-slate-800">${escapeHTML(w)}</span>`).join('')
-                                : '<span class="text-xs text-slate-400">غير محدد</span>'
-                            }
+                        <div class="text-xs font-bold text-slate-800 leading-relaxed">
+                            ${(p.workTypes || []).length > 0 ? p.workTypes.map(w => escapeHTML(w)).join(' • ') : 'غير محدد'}
                         </div>
                     `}
-                    ${hasExcavation && !hasPrice ? `
-                        <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-xs font-bold text-amber-900">
-                            ملاحظة تسعير الحفر: العرض مقدم لأنواع متعددة من أعمال الحفر، ويتم تثبيت القيمة النهائية فور اعتماد البند المطلوب من العميل.
+                </div>
+
+                ${p.status === 'مرسي' ? `
+                    <div class="print-card-box p-3.5 rounded-lg border border-slate-300 space-y-2">
+                        <h4 class="text-xs font-extrabold text-slate-800 border-b border-slate-200 pb-1.5">حالة العقد والموقف التنفيذي:</h4>
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div><span class="text-slate-500">مرحلة العقد:</span> <strong>${escapeHTML(p.contractStage || 'بانتظار إرسال العقد')}</strong></div>
+                            <div><span class="text-slate-500">رقم العقد:</span> <strong class="num-en">${maskSensitiveData(p.contractNumber)}</strong></div>
+                            <div><span class="text-slate-500">الموقف التنفيذي:</span> <strong>${escapeHTML(p.executionStatus || 'قيد التحضير والتجهيز للموقع')}</strong></div>
+                            <div><span class="text-slate-500">التسليم التقديري:</span> <strong class="num-en">${escapeHTML(p.expectedCompletionDate || 'غير محدد')}</strong></div>
                         </div>
-                    ` : ''}
-                </div>
-
-                <!-- سجل التحديثات المالية -->
-                <div class="print-card-box p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
-                    <h4 class="font-black text-xs text-sky-900 flex items-center gap-1.5">
-                        <i class="fa-solid fa-coins text-emerald-600"></i>
-                        <span>الملخص المالي لعرض السعر</span>
-                    </h4>
-                    ${(p.priceHistory && p.priceHistory.length > 0) ? `
-                        <table class="w-full text-xs border border-slate-300 rounded-xl overflow-hidden bg-white">
-                            <thead class="bg-slate-800 text-white">
-                                <tr>
-                                    <th class="p-2.5 text-right border border-slate-700">المرحلة</th>
-                                    <th class="p-2.5 text-right border border-slate-700">التاريخ</th>
-                                    <th class="p-2.5 text-right border border-slate-700">القيمة (KWD)</th>
-                                    <th class="p-2.5 text-right border border-slate-700">البيان</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                ${p.priceHistory.map((h, idx) => `
-                                    <tr class="${idx === p.priceHistory.length - 1 ? 'bg-sky-50/80 font-extrabold' : 'bg-white'}">
-                                        <td class="p-2.5 border border-slate-300">${idx === 0 ? 'السعر الأصلي' : `تحديث (${idx})`}</td>
-                                        <td class="p-2.5 border border-slate-300 num-en">${escapeHTML(formatDateNice(h.date))}</td>
-                                        <td class="p-2.5 border border-slate-300 num-en text-sky-800">${formatKWD(h.amount)} KWD</td>
-                                        <td class="p-2.5 border border-slate-300">${maskNumbersInTextForPrint(h.note || '-')}</td>
-                                    </tr>
-                                `).join('')}
-                            </tbody>
-                        </table>
-                    ` : ''}
-
-                    <div class="pt-2 flex items-center justify-between bg-slate-900 text-white px-4 py-3 rounded-xl">
-                        <span class="font-bold text-xs text-sky-200">إجمالي قيمة عرض السعر المعتمد:</span>
-                        <span class="text-lg font-black num-en text-white">
-                            ${hasPrice
-                                ? formatKWD(p.currentAmount) + ' KWD'
-                                : (hasExcavation ? 'عرض أنواع حفر (يُحدد بعد اختيار البند)' : 'قيد التسعير')
-                            }
-                        </span>
+                        ${p.contractDetails ? `<p class="text-xs text-slate-700 pt-1.5 border-t border-slate-200">${maskNumbersInTextForPrint(p.contractDetails)}</p>` : ''}
                     </div>
-                </div>
+                ` : ''}
 
                 ${p.status === 'ملغي' && p.cancelReason ? `
-                    <div class="print-card-box p-3.5 rounded-2xl bg-rose-50 border border-rose-300 text-xs text-rose-900">
+                    <div class="print-card-box p-3 rounded-lg border border-slate-300 text-xs text-slate-800">
                         <strong>سبب الإلغاء:</strong> ${maskNumbersInTextForPrint(p.cancelReason)}
                     </div>
                 ` : ''}
 
-                ${p.notes ? `
-                    <div class="print-card-box p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-800 leading-relaxed">
-                        <strong class="block text-sky-900 mb-1">ملاحظات هندسية وإدارية:</strong>
-                        ${maskNumbersInTextForPrint(p.notes)}
+                ${p.priceHistory && p.priceHistory.length > 1 ? `
+                    <div class="print-card-box p-3.5 rounded-lg border border-slate-300 space-y-2">
+                        <h4 class="text-xs font-extrabold text-slate-800 border-b border-slate-200 pb-1.5">سجل تحديثات الأسعار:</h4>
+                        <table class="w-full text-right border-collapse border border-slate-200 text-xs">
+                            <thead>
+                                <tr class="bg-slate-100">
+                                    <th class="py-1.5 px-2.5 border border-slate-200">المرحلة</th>
+                                    <th class="py-1.5 px-2.5 border border-slate-200">المبلغ (KWD)</th>
+                                    <th class="py-1.5 px-2.5 border border-slate-200">التاريخ</th>
+                                    <th class="py-1.5 px-2.5 border border-slate-200">ملاحظة</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${p.priceHistory.map((h, idx) => `
+                                    <tr>
+                                        <td class="py-1.5 px-2.5 border border-slate-200 font-bold">${idx === 0 ? 'السعر الأصلي' : `تحديث (${idx})`}</td>
+                                        <td class="py-1.5 px-2.5 border border-slate-200 num-en font-extrabold">${formatKWD(h.amount)}</td>
+                                        <td class="py-1.5 px-2.5 border border-slate-200 num-en">${escapeHTML(formatDateNice(h.date))}</td>
+                                        <td class="py-1.5 px-2.5 border border-slate-200">${maskNumbersInTextForPrint(h.note || '-')}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
                     </div>
                 ` : ''}
 
-                <!-- تذييل الطباعة الرسمي -->
+                ${p.notes ? `
+                    <div class="print-card-box p-3 rounded-lg border border-slate-300 text-xs text-slate-700">
+                        <strong>ملاحظات:</strong> ${maskNumbersInTextForPrint(p.notes)}
+                    </div>
+                ` : ''}
+
                 <div class="print-printed-by-footer">
-                    <span>تمت الطباعة بواسطة: <strong>${escapeHTML(printedBy)}</strong> — نظام إدارة التسعير والمشاريع</span>
-                    <span class="num-en">شركة الراي الهندسية | ${escapeHTML(printTimestamp)}</span>
+                    <span>تمت الطباعة بواسطة: ${escapeHTML(printedBy)}</span>
+                    <span>تاريخ الطباعة: <span class="num-en">${printDateTime}</span></span>
                 </div>
             `;
 
@@ -4353,141 +4396,53 @@
             document.body.classList.add('printing-large-project');
             setTimeout(() => {
                 window.print();
-            }, 120);
+                setTimeout(() => {
+                    document.body.classList.remove('printing-large-project');
+                }, 400);
+            }, 150);
         }
 
-        // ============================================================
-        // 4. الطباعة العامة الفاخرة (بدون عمود الأرقام والتواصل نهائياً)
-        // ============================================================
         function populatePrintManagerDropdown() {
             const select = document.getElementById('printManagerSelect');
             if (!select) return;
-            const prevVal = select.value;
+            const prevVal = select.value || 'ALL';
             const managersSet = new Set(savedManagers);
             projects.forEach(p => (p.managers || []).forEach(m => managersSet.add(m)));
+            const sortedManagers = Array.from(managersSet).filter(Boolean);
 
-            select.innerHTML = `<option value="ALL">الكل (جميع المسؤولين)</option>` +
-                Array.from(managersSet).map(m => `<option value="${escapeHTML(m)}">${escapeHTML(m)}</option>`).join('');
+            select.innerHTML = `<option value="ALL">الكل (جميع مسؤولي المشاريع)</option>` +
+                sortedManagers.map(m => `<option value="${escapeHTML(m)}">${escapeHTML(m)}</option>`).join('');
 
             if (Array.from(select.options).some(o => o.value === prevVal)) {
                 select.value = prevVal;
+            } else {
+                select.value = 'ALL';
             }
         }
 
         function setPrintPeriod(periodKey) {
             currentPrintPeriod = periodKey;
-            ['ALL', 'WEEKLY', 'MONTHLY'].forEach(k => {
-                const btn = document.getElementById(`printPeriod_${k}`);
+            ['ALL', 'WEEKLY', 'MONTHLY'].forEach(key => {
+                const btn = document.getElementById(`printPeriod_${key}`);
                 if (!btn) return;
-                if (k === periodKey) {
+                if (key === periodKey) {
                     btn.className = 'py-1.5 px-2 rounded-lg text-[11px] font-extrabold transition cursor-pointer bg-sky-600 text-white shadow-sm';
                 } else {
                     btn.className = 'py-1.5 px-2 rounded-lg text-[11px] font-extrabold transition cursor-pointer text-slate-700 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-800';
                 }
             });
-            renderAllProjectsPrintPreview();
+            renderAllProjectsPrintContent();
         }
 
         function onPrintControlsChange() {
-            renderPrintFilterButtons();
-            renderAllProjectsPrintPreview();
-        }
-
-        function getProjectReferenceDateForPeriod(p) {
-            const rawDate = p.assignedDate || p.submissionDate || (p.createdAt ? p.createdAt.slice(0, 10) : '');
-            if (!rawDate) return null;
-            const d = new Date(rawDate);
-            return isNaN(d.getTime()) ? null : d;
-        }
-
-        function getFilteredProjectsForPrint() {
-            const selectedManager = document.getElementById('printManagerSelect')?.value || 'ALL';
-            const now = new Date();
-            now.setHours(23, 59, 59, 999);
-
-            return projects.filter(p => {
-                if (selectedManager !== 'ALL') {
-                    if (!(p.managers || []).includes(selectedManager)) return false;
-                }
-
-                if (currentPrintPeriod === 'WEEKLY' || currentPrintPeriod === 'MONTHLY') {
-                    const refDate = getProjectReferenceDateForPeriod(p);
-                    if (!refDate) return false;
-                    const diffDays = (now - refDate) / 86400000;
-                    const maxDays = currentPrintPeriod === 'WEEKLY' ? 7 : 30;
-                    if (diffDays < 0 || diffDays > maxDays) return false;
-                }
-
-                if (currentPrintFilter === 'DEADLINE_DUE') return getProjectDeadlineInfo(p).isDueSoon;
-                if (currentPrintFilter === 'SUPER_URGENT') return p.isUrgent && p.status !== 'ملغي' && p.status !== 'مرسي';
-                if (currentPrintFilter === 'URGENT') return p.status === 'جديد' || p.status === 'قيد التسعير';
-                if (currentPrintFilter !== 'ALL') return p.status === currentPrintFilter;
-
-                return true;
-            });
-        }
-
-        function renderPrintFilterButtons() {
-            const container = document.getElementById('printFilterButtonsContainer');
-            if (!container) return;
-
-            const selectedManager = document.getElementById('printManagerSelect')?.value || 'ALL';
-            const now = new Date();
-            now.setHours(23, 59, 59, 999);
-
-            const baseScope = projects.filter(p => {
-                if (selectedManager !== 'ALL' && !(p.managers || []).includes(selectedManager)) return false;
-                if (currentPrintPeriod === 'WEEKLY' || currentPrintPeriod === 'MONTHLY') {
-                    const refDate = getProjectReferenceDateForPeriod(p);
-                    if (!refDate) return false;
-                    const diffDays = (now - refDate) / 86400000;
-                    const maxDays = currentPrintPeriod === 'WEEKLY' ? 7 : 30;
-                    if (diffDays < 0 || diffDays > maxDays) return false;
-                }
-                return true;
-            });
-
-            const categories = [
-                { key: 'ALL', label: 'الكل', count: baseScope.length },
-                { key: 'DEADLINE_DUE', label: '⏳ قرب التسليم', count: baseScope.filter(p => getProjectDeadlineInfo(p).isDueSoon).length },
-                { key: 'SUPER_URGENT', label: '🔥 مستعجل جداً', count: baseScope.filter(p => p.isUrgent && p.status !== 'ملغي' && p.status !== 'مرسي').length },
-                { key: 'URGENT', label: '⚡ مطلوب تسعيره', count: baseScope.filter(p => p.status === 'جديد' || p.status === 'قيد التسعير').length },
-                { key: 'جديد', label: '🔴 جديد', count: baseScope.filter(p => p.status === 'جديد').length },
-                { key: 'قيد التسعير', label: '🟡 قيد التسعير', count: baseScope.filter(p => p.status === 'قيد التسعير').length },
-                { key: 'تم تقديم العرض', label: '🔵 تم تقديم العرض', count: baseScope.filter(p => p.status === 'تم تقديم العرض').length },
-                { key: 'تحديث عرض السعر', label: '🟣 تحديث السعر', count: baseScope.filter(p => p.status === 'تحديث عرض السعر').length },
-                { key: 'مرسي', label: '🟢 مرسي', count: baseScope.filter(p => p.status === 'مرسي').length },
-                { key: 'ملغي', label: '⚫ ملغي', count: baseScope.filter(p => p.status === 'ملغي').length }
-            ];
-
-            container.innerHTML = categories.map(cat => {
-                const isActive = currentPrintFilter === cat.key;
-                const activeCls = isActive
-                    ? 'bg-sky-600 text-white border-sky-600 shadow-sm'
-                    : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:border-sky-500';
-                return `
-                    <button type="button" onclick="setPrintFilter('${cat.key}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 cursor-pointer ${activeCls}">
-                        <span>${cat.label}</span>
-                        <span class="px-1.5 py-0.2 rounded text-[10px] num-en ${isActive ? 'bg-white/20 text-white' : 'bg-slate-200 dark:bg-slate-800'}">${cat.count}</span>
-                    </button>
-                `;
-            }).join('');
-        }
-
-        function setPrintFilter(filterKey) {
-            currentPrintFilter = filterKey;
-            renderPrintFilterButtons();
-            renderAllProjectsPrintPreview();
+            renderAllProjectsPrintContent();
         }
 
         function openAllProjectsPrintModal() {
-            currentPrintFilter = 'ALL';
+            currentPrintFilter = currentFilterStatus || 'ALL';
             currentPrintPeriod = 'ALL';
             populatePrintManagerDropdown();
-            document.getElementById('printManagerSelect').value = 'ALL';
             setPrintPeriod('ALL');
-            renderPrintFilterButtons();
-            renderAllProjectsPrintPreview();
             document.getElementById('allProjectsPrintModal').classList.remove('hidden');
         }
 
@@ -4495,175 +4450,179 @@
             document.getElementById('allProjectsPrintModal').classList.add('hidden');
         }
 
-        function printAllProjectsAction() {
-            document.body.classList.add('printing-large-project');
-            setTimeout(() => {
-                window.print();
-            }, 120);
+        function setPrintFilter(filterKey) {
+            currentPrintFilter = filterKey;
+            renderAllProjectsPrintContent();
         }
 
-        function sharePrintReportSummary() {
-            const list = sortProjectsList(getFilteredProjectsForPrint(), 'CODE_DESC');
-            const selectedManager = document.getElementById('printManagerSelect')?.value || 'ALL';
-            const periodNames = { ALL: 'الشامل', WEEKLY: 'الأسبوعي (آخر 7 أيام)', MONTHLY: 'الشهري (آخر 30 يوم)' };
-            const filterNames = {
-                ALL: 'جميع المشاريع وعروض الأسعار',
-                DEADLINE_DUE: 'المشاريع المرسية التي اقترب موعد تسليمها',
-                SUPER_URGENT: 'المشاريع المستعجلة جداً',
-                URGENT: 'المشاريع المطلوب تسعيرها',
-                'جديد': 'المشاريع الجديدة',
-                'قيد التسعير': 'المشاريع قيد التسعير',
-                'تم تقديم العرض': 'العروض المقدمة',
-                'تحديث عرض السعر': 'العروض المحدثة',
-                'مرسي': 'المشاريع المرسية (موقف العقود والتنفيذ)',
-                'ملغي': 'المشاريع الملغاة'
-            };
+        function getProjectReferenceDateForPeriod(p) {
+            const rawDateStr = p.assignedDate || p.submissionDate || (p.createdAt ? p.createdAt.slice(0, 10) : '');
+            if (!rawDateStr) return null;
+            const d = new Date(rawDateStr);
+            return isNaN(d.getTime()) ? null : d;
+        }
 
-            const title = `كشف ${filterNames[currentPrintFilter] || 'المشاريع'} (${periodNames[currentPrintPeriod]}) - المسؤول: ${selectedManager === 'ALL' ? 'الكل' : selectedManager} - شركة الراي الهندسية`;
-            const lines = list.map((p, idx) => {
-                const amt = (p.currentAmount !== '' && p.currentAmount !== undefined && p.currentAmount !== null)
-                    ? `${formatKWD(p.currentAmount)} KWD`
-                    : (isExcavationWorkList(p.workTypes) ? 'عرض أنواع حفر (مفتوح)' : 'غير مسعّر');
-                const contractInfo = p.status === 'مرسي' ? ` | العقد: ${p.contractStage || 'بانتظار إرسال العقد'} | التنفيذ: ${p.executionStatus || 'قيد التحضير'}` : '';
-                return `${idx + 1}. [${p.quotationCode}] ${p.projectName} (${p.location}) — الحالة: ${p.status}${contractInfo} — القيمة: ${amt}`;
+        function getFilteredProjectsForPrint() {
+            const selectedManager = document.getElementById('printManagerSelect')?.value || 'ALL';
+            const now = new Date();
+            now.setHours(23, 59, 59, 999);
+            const cutoffTime = currentPrintPeriod === 'WEEKLY'
+                ? (now.getTime() - 7 * 86400000)
+                : (currentPrintPeriod === 'MONTHLY' ? (now.getTime() - 30 * 86400000) : null);
+
+            const byManagerAndPeriod = projects.filter(p => {
+                if (selectedManager !== 'ALL') {
+                    if (!(p.managers || []).includes(selectedManager)) return false;
+                }
+                if (cutoffTime !== null) {
+                    const refDate = getProjectReferenceDateForPeriod(p);
+                    if (!refDate || refDate.getTime() < cutoffTime) return false;
+                }
+                return true;
             });
 
-            const fullShareText = `${title}\nالتاريخ: ${new Date().toLocaleDateString('en-GB')}\n----------------------------------------\n${lines.join('\n')}`;
+            const list = byManagerAndPeriod.filter(p => {
+                if (currentPrintFilter === 'DEADLINE_DUE') return getProjectDeadlineInfo(p).isDueSoon;
+                if (currentPrintFilter === 'SUPER_URGENT') return p.isUrgent && p.status !== 'ملغي' && p.status !== 'مرسي';
+                if (currentPrintFilter === 'URGENT') return p.status === 'جديد' || p.status === 'قيد التسعير';
+                if (currentPrintFilter !== 'ALL') return p.status === currentPrintFilter;
+                return true;
+            });
 
-            if (navigator.share) {
-                navigator.share({ title, text: fullShareText }).catch(() => {});
-            } else {
-                copyPathToClipboard(fullShareText, 'تم نسخ كشف المشاريع للحافظة (جاهز للإرسال عبر واتساب أو الإيميل)');
-            }
+            return {
+                baseList: byManagerAndPeriod,
+                filteredList: sortProjectsList(list, 'CODE_DESC'),
+                selectedManager
+            };
         }
 
-        function renderAllProjectsPrintPreview() {
-            const area = document.getElementById('allProjectsPrintArea');
-            const countLabel = document.getElementById('printFilterCountLabel');
-            const btnText = document.getElementById('printActionBtnText');
-            const selectedManager = document.getElementById('printManagerSelect')?.value || 'ALL';
+        function renderAllProjectsPrintContent() {
+            const { baseList, filteredList, selectedManager } = getFilteredProjectsForPrint();
+
+            const printFilterOptions = [
+                { key: 'ALL', label: 'الكل', count: baseList.length },
+                { key: 'URGENT', label: 'مطلوب تسعيره', count: baseList.filter(p => p.status === 'جديد' || p.status === 'قيد التسعير').length },
+                { key: 'جديد', label: 'جديد', count: baseList.filter(p => p.status === 'جديد').length },
+                { key: 'قيد التسعير', label: 'قيد التسعير', count: baseList.filter(p => p.status === 'قيد التسعير').length },
+                { key: 'تم تقديم العرض', label: 'تم تقديم العرض', count: baseList.filter(p => p.status === 'تم تقديم العرض').length },
+                { key: 'تحديث عرض السعر', label: 'تحديث عرض السعر', count: baseList.filter(p => p.status === 'تحديث عرض السعر').length },
+                { key: 'مرسي', label: 'مرسي', count: baseList.filter(p => p.status === 'مرسي').length },
+                { key: 'ملغي', label: 'ملغي', count: baseList.filter(p => p.status === 'ملغي').length }
+            ];
+
+            const buttonsContainer = document.getElementById('printFilterButtonsContainer');
+            buttonsContainer.innerHTML = printFilterOptions.map(opt => {
+                const isActive = currentPrintFilter === opt.key;
+                return `
+                    <button type="button" onclick="setPrintFilter('${opt.key}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 cursor-pointer ${
+                        isActive
+                        ? 'bg-sky-600 text-white border-sky-600 shadow-sm'
+                        : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-sky-500'
+                    }">
+                        <span>${opt.label}</span>
+                        <span class="px-1.5 py-0.2 rounded text-[10px] num-en ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">${opt.count}</span>
+                    </button>
+                `;
+            }).join('');
+
+            const activeLabel = (printFilterOptions.find(o => o.key === currentPrintFilter) || { label: 'الكل' }).label;
+            const managerTitle = selectedManager === 'ALL' ? 'جميع مسؤولي المشاريع' : selectedManager;
+            const periodTitle = currentPrintPeriod === 'WEEKLY' ? 'الأسبوعي (آخر 7 أيام)' : (currentPrintPeriod === 'MONTHLY' ? 'الشهري (آخر 30 يوم)' : 'الكامل');
+
+            document.getElementById('printFilterCountLabel').textContent = `${managerTitle} | ${activeLabel} (${filteredList.length} مشروع)`;
+            const btnTextEl = document.getElementById('printActionBtnText');
+            if (btnTextEl) {
+                btnTextEl.textContent = selectedManager === 'ALL'
+                    ? `طباعة / PDF (${filteredList.length})`
+                    : `طباعة كشف ${selectedManager} (${filteredList.length})`;
+            }
+
+            const printArea = document.getElementById('allProjectsPrintArea');
             const printedBy = getActorName();
-            const printTimestamp = formatDateTimeDisplay(new Date());
+            const printDateTime = new Date().toLocaleDateString('en-GB', { year: 'numeric', month: '2-digit', day: '2-digit' });
 
-            const filterNames = {
-                ALL: 'كشف جميع المشاريع وعروض الأسعار',
-                DEADLINE_DUE: 'كشف المشاريع المرسية التي اقترب موعد تسليمها',
-                SUPER_URGENT: 'كشف المشاريع المستعجلة جداً',
-                URGENT: 'كشف المشاريع المطلوب تسعيرها (جديد + قيد التسعير)',
-                'جديد': 'كشف المشاريع الجديدة (لم تُسعّر بعد)',
-                'قيد التسعير': 'كشف المشاريع قيد التسعير',
-                'تم تقديم العرض': 'كشف العروض المقدمة',
-                'تحديث عرض السعر': 'كشف العروض المحدثة',
-                'مرسي': 'كشف المشاريع المرسية وموقف العقود والتنفيذ',
-                'ملغي': 'كشف المشاريع الملغاة'
-            };
-
-            const periodNames = {
-                ALL: 'الكل (شامل)',
-                WEEKLY: 'التقرير الأسبوعي (آخر 7 أيام)',
-                MONTHLY: 'التقرير الشهري (آخر 30 يوم)'
-            };
-
-            const filteredForPrint = sortProjectsList(getFilteredProjectsForPrint(), 'CODE_DESC');
-            const activeTotal = filteredForPrint
-                .filter(p => p.status !== 'ملغي')
-                .reduce((acc, p) => acc + (parseFloat(p.currentAmount) || 0), 0);
-
-            if (countLabel) countLabel.textContent = `عدد المشاريع المطابقة: ${filteredForPrint.length}`;
-            if (btnText) btnText.textContent = `طباعة / حفظ PDF (${filteredForPrint.length})`;
-
-            area.innerHTML = `
-                <!-- ترويسة التقرير الهندسية الفاخرة -->
-                <div class="print-header-banner bg-gradient-to-l from-slate-900 via-sky-900 to-blue-800 text-white rounded-2xl p-5 shadow-sm">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div class="flex items-center gap-3.5">
-                            <div class="w-12 h-12 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center text-white text-2xl shrink-0">
-                                <i class="fa-solid fa-compass-drafting"></i>
-                            </div>
-                            <div>
-                                <h2 class="text-lg sm:text-xl font-black text-white">شركة الراي الهندسية لتشييد و تشطيب المباني</h2>
-                                <p class="text-xs font-extrabold text-sky-200 mt-0.5">${escapeHTML(filterNames[currentPrintFilter] || 'كشف المشاريع')}</p>
-                            </div>
-                        </div>
-                        <div class="text-right sm:text-left bg-white/10 border border-white/20 rounded-xl px-4 py-2 text-xs space-y-0.5 shrink-0">
-                            <div><span class="text-sky-200">المسؤول:</span> <strong class="text-white">${escapeHTML(selectedManager === 'ALL' ? 'جميع المسؤولين' : selectedManager)}</strong></div>
-                            <div><span class="text-sky-200">النطاق الزمني:</span> <strong class="text-white">${escapeHTML(periodNames[currentPrintPeriod])}</strong></div>
-                            <div><span class="text-sky-200">التاريخ:</span> <strong class="num-en text-white">${new Date().toLocaleDateString('en-GB')}</strong></div>
-                        </div>
+            // التصميم الجديد النظيف والاحترافي للطباعة (بدون أي مبالغ إجمالية في الأعلى - عدد المشاريع فقط + مبلغ كل مشروع داخل صفه)
+            printArea.innerHTML = `
+                <!-- ترويسة الشركة الرسمية النظيفة -->
+                <div class="print-doc-header flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-xl font-black text-slate-900">شركة الراي الهندسية لتشييد و تشطيب المباني</h2>
+                        <p class="text-xs font-bold text-slate-600 mt-0.5">كشف متابعة المشاريع وعروض الأسعار</p>
+                    </div>
+                    <div class="text-right sm:text-left text-xs space-y-0.5">
+                        <div class="font-bold text-slate-700">تاريخ الكشف: <span class="num-en font-black text-slate-900">${printDateTime}</span></div>
+                        <div class="text-[11px] font-semibold text-slate-500">النطاق: ${escapeHTML(periodTitle)} • التصنيف: ${escapeHTML(activeLabel)}</div>
                     </div>
                 </div>
 
-                <!-- بطاقات ملخص سريعة -->
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                    <div class="print-card-box p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                        <span class="text-slate-500 block font-bold">إجمالي المشاريع بالكشف</span>
-                        <strong class="text-lg font-black num-en text-slate-900">${filteredForPrint.length}</strong>
+                <!-- شريط معلومات المسؤول وعدد المشاريع فقط (بدون مبالغ إجمالية) -->
+                <div class="print-meta-strip px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold text-slate-500">مسؤول المشروع:</span>
+                        <span class="text-sm font-black text-slate-900">${escapeHTML(managerTitle)}</span>
                     </div>
-                    <div class="print-card-box p-3.5 rounded-xl bg-red-50/70 border border-red-200">
-                        <span class="text-red-700 block font-bold">مطلوب تسعيره</span>
-                        <strong class="text-lg font-black num-en text-red-700">${filteredForPrint.filter(p => p.status === 'جديد' || p.status === 'قيد التسعير').length}</strong>
-                    </div>
-                    <div class="print-card-box p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
-                        <span class="text-emerald-800 block font-bold">المشاريع المرسية</span>
-                        <strong class="text-lg font-black num-en text-emerald-700">${filteredForPrint.filter(p => p.status === 'مرسي').length}</strong>
-                    </div>
-                    <div class="print-card-box p-3.5 rounded-xl bg-sky-50/80 border border-sky-200">
-                        <span class="text-sky-800 block font-bold">إجمالي القيمة الفعالة</span>
-                        <strong class="text-base font-black num-en text-sky-900">${formatKWD(activeTotal)} KWD</strong>
+                    <div class="flex items-center gap-2 bg-white px-3.5 py-1 rounded-lg border border-slate-300">
+                        <span class="text-xs font-bold text-slate-600">عدد المشاريع:</span>
+                        <span class="text-base font-black num-en text-slate-900">${filteredList.length}</span>
+                        <span class="text-xs font-bold text-slate-600">مشروع</span>
                     </div>
                 </div>
 
-                <!-- جدول المشاريع بدون عمود الأرقام والتواصل نهائياً -->
-                <div class="overflow-x-auto rounded-2xl border border-slate-300">
-                    <table class="w-full text-xs border-collapse text-right">
-                        <thead class="bg-slate-900 text-white">
-                            <tr>
-                                <th class="p-2.5 border border-slate-700 text-center w-10">#</th>
-                                <th class="p-2.5 border border-slate-700 w-28">الكود</th>
-                                <th class="p-2.5 border border-slate-700">اسم المشروع والموقع</th>
-                                <th class="p-2.5 border border-slate-700">نوع الأعمال والبنود</th>
-                                <th class="p-2.5 border border-slate-700 w-28">المسؤول</th>
-                                <th class="p-2.5 border border-slate-700 w-36">الحالة والتنفيذ</th>
-                                <th class="p-2.5 border border-slate-700 w-32">القيمة (KWD)</th>
+                <!-- الجدول الرسمي النظيف والمرتب -->
+                <div class="overflow-hidden border border-slate-400 rounded-lg">
+                    <table class="w-full text-right border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-900 border-b-2 border-slate-400">
+                                <th class="py-2.5 px-2.5 font-black border-l border-slate-300 text-center w-10">#</th>
+                                <th class="py-2.5 px-2.5 font-black border-l border-slate-300 w-28">كود المشروع</th>
+                                <th class="py-2.5 px-3 font-black border-l border-slate-300">اسم المشروع والموقع</th>
+                                <th class="py-2.5 px-2.5 font-black border-l border-slate-300">الأعمال المطلوبة</th>
+                                <th class="py-2.5 px-2.5 font-black border-l border-slate-300 w-32">المسؤول والمرسل</th>
+                                <th class="py-2.5 px-2.5 font-black border-l border-slate-300 text-center w-24">الحالة</th>
+                                <th class="py-2.5 px-3 font-black text-left w-28">مبلغ المشروع</th>
                             </tr>
                         </thead>
-                        <tbody>
-                            ${filteredForPrint.length === 0 ? `
-                                <tr><td colspan="7" class="p-8 text-center text-slate-400 font-bold">لا توجد مشاريع مطابقة للتصنيف أو الفترة المحددة</td></tr>
-                            ` : filteredForPrint.map((p, idx) => {
+                        <tbody class="divide-y divide-slate-300">
+                            ${filteredList.length === 0 ? `
+                                <tr>
+                                    <td colspan="7" class="py-8 text-center text-slate-500 font-bold">لا توجد مشاريع مطابقة للخيارات المحددة حالياً.</td>
+                                </tr>
+                            ` : filteredList.map((p, idx) => {
                                 const hasPrice = p.currentAmount !== '' && p.currentAmount !== undefined && p.currentAmount !== null;
                                 const hasExcavation = isExcavationWorkList(p.workTypes);
-                                const isSuperUrgent = Boolean(p.isUrgent) && p.status !== 'ملغي' && p.status !== 'مرسي';
-                                const deadlineInfo = getProjectDeadlineInfo(p);
-                                const rowBg = idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/80';
+                                const priceCellText = hasPrice
+                                    ? `<span class="num-en font-black text-slate-900">${formatKWD(p.currentAmount)}</span> <span class="text-[10px] font-bold text-slate-600">KWD</span>`
+                                    : (hasExcavation
+                                        ? `<span class="text-[11px] font-bold text-slate-700">متعددة (حفر)</span>`
+                                        : `<span class="text-[11px] font-semibold text-slate-400">-</span>`);
 
                                 return `
-                                    <tr class="${rowBg}">
-                                        <td class="p-2.5 border border-slate-300 text-center font-bold num-en text-slate-600">${idx + 1}</td>
-                                        <td class="p-2.5 border border-slate-300 font-black num-en text-sky-900 whitespace-nowrap">
+                                    <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/70'}">
+                                        <td class="py-2.5 px-2.5 num-en font-bold text-slate-600 text-center border-l border-slate-300">${idx + 1}</td>
+                                        <td class="py-2.5 px-2.5 font-black num-en text-slate-900 whitespace-nowrap border-l border-slate-300">
                                             ${escapeHTML(p.quotationCode)}
-                                            ${isSuperUrgent ? '<div class="text-[10px] text-rose-700 font-black mt-0.5">مستعجل جداً</div>' : ''}
+                                            ${p.assignedDate ? `<div class="text-[10px] font-semibold text-slate-500 mt-0.5">${escapeHTML(p.assignedDate)}</div>` : ''}
                                         </td>
-                                        <td class="p-2.5 border border-slate-300">
+                                        <td class="py-2.5 px-3 border-l border-slate-300">
                                             <div class="font-extrabold text-slate-900 leading-snug">${escapeHTML(p.projectName)}</div>
-                                            <div class="text-[11px] text-slate-600 mt-0.5">${escapeHTML(p.location)} ${p.locationDetails ? `— ${escapeHTML(p.locationDetails)}` : ''}</div>
-                                            ${p.notes ? `<div class="text-[10px] text-slate-500 mt-0.5">${maskNumbersInTextForPrint(p.notes)}</div>` : ''}
+                                            <div class="text-[11px] font-semibold text-slate-600 mt-0.5">
+                                                ${escapeHTML(p.location)}${p.locationDetails ? ` - ${escapeHTML(p.locationDetails)}` : ''}
+                                            </div>
                                         </td>
-                                        <td class="p-2.5 border border-slate-300 text-slate-800 font-semibold">${(p.workTypes || []).join(' ، ') || '-'}</td>
-                                        <td class="p-2.5 border border-slate-300 font-bold text-slate-800">${(p.managers || []).join(' ، ') || '-'}</td>
-                                        <td class="p-2.5 border border-slate-300">
-                                            <span class="font-extrabold text-slate-900">${escapeHTML(p.status)}</span>
-                                            ${p.status === 'مرسي' ? `
-                                                <div class="text-[10px] font-bold text-emerald-800 mt-0.5">العقد: ${escapeHTML(p.contractStage || 'بانتظار العقد')}</div>
-                                                <div class="text-[10px] font-bold text-sky-800">التنفيذ: ${escapeHTML(p.executionStatus || 'قيد التحضير')}</div>
-                                                ${p.expectedCompletionDate ? `<div class="text-[10px] font-bold ${deadlineInfo.isDueSoon ? 'text-orange-700' : 'text-slate-600'}">التسليم: <span class="num-en">${escapeHTML(p.expectedCompletionDate)}</span></div>` : ''}
-                                            ` : ''}
+                                        <td class="py-2.5 px-2.5 text-[11px] font-bold text-slate-800 border-l border-slate-300 leading-relaxed">
+                                            ${escapeHTML((p.workTypes || []).join('، ') || '-')}
                                         </td>
-                                        <td class="p-2.5 border border-slate-300 font-extrabold num-en text-slate-900 whitespace-nowrap">
-                                            ${hasPrice
-                                                ? formatKWD(p.currentAmount)
-                                                : (hasExcavation ? '<span class="text-[10px] text-amber-800 font-bold">عرض أنواع حفر</span>' : '<span class="text-[10px] text-red-700 font-bold">قيد التسعير</span>')
-                                            }
+                                        <td class="py-2.5 px-2.5 text-[11px] border-l border-slate-300">
+                                            <div class="font-extrabold text-slate-900">${escapeHTML((p.managers || []).join('، ') || '-')}</div>
+                                            ${p.sender ? `<div class="text-[10px] font-semibold text-slate-600 mt-0.5">المرسل: ${escapeHTML(p.sender)}</div>` : ''}
+                                        </td>
+                                        <td class="py-2.5 px-2.5 text-center border-l border-slate-300">
+                                            <span class="inline-block px-2 py-0.5 rounded border border-slate-400 bg-white font-extrabold text-[10px] text-slate-900">
+                                                ${escapeHTML(p.status)}
+                                            </span>
+                                        </td>
+                                        <td class="py-2.5 px-3 text-left whitespace-nowrap">
+                                            ${priceCellText}
                                         </td>
                                     </tr>
                                 `;
@@ -4672,17 +4631,52 @@
                     </table>
                 </div>
 
-                <!-- تذييل الطباعة الرسمي -->
                 <div class="print-printed-by-footer">
-                    <span>تمت الطباعة بواسطة: <strong>${escapeHTML(printedBy)}</strong> — نظام إدارة التسعير والمشاريع</span>
-                    <span class="num-en">شركة الراي الهندسية | ${escapeHTML(printTimestamp)}</span>
+                    <span>تمت الطباعة بواسطة: ${escapeHTML(printedBy)}</span>
+                    <span>تاريخ الطباعة: <span class="num-en">${printDateTime}</span></span>
                 </div>
             `;
         }
 
+        function sharePrintReportSummary() {
+            const { filteredList, selectedManager } = getFilteredProjectsForPrint();
+            const managerTitle = selectedManager === 'ALL' ? 'جميع مسؤولي المشاريع' : selectedManager;
+            const periodTitle = currentPrintPeriod === 'WEEKLY' ? 'أسبوعي (آخر 7 أيام)' : (currentPrintPeriod === 'MONTHLY' ? 'شهري (آخر 30 يوم)' : 'الكامل');
+
+            const headerLine = `شركة الراي الهندسية لتشييد و تشطيب المباني\nكشف مشاريع المسؤول: ${managerTitle}\nالنطاق: ${periodTitle} | عدد المشاريع: ${filteredList.length}\n----------------------------`;
+            const bodyLines = filteredList.map((p, idx) => {
+                const hasPrice = p.currentAmount !== '' && p.currentAmount !== undefined && p.currentAmount !== null;
+                const priceTxt = hasPrice ? `${formatKWD(p.currentAmount)} KWD` : 'غير مسعر';
+                return `${idx + 1}. [${p.quotationCode}] ${p.projectName} — ${p.location} (${p.status}) | المبلغ: ${priceTxt}`;
+            });
+            const fullShareText = [headerLine, ...bodyLines].join('\n');
+
+            if (navigator.share) {
+                navigator.share({
+                    title: `كشف مشاريع ${managerTitle} - شركة الراي الهندسية`,
+                    text: fullShareText
+                }).catch(() => {});
+            } else {
+                copyPathToClipboard(fullShareText, 'تم نسخ كشف المشاريع جاهزاً للإرسال عبر الواتساب!');
+            }
+        }
+
+        function printAllProjectsAction() {
+            document.body.classList.add('printing-large-project');
+            setTimeout(() => {
+                window.print();
+                setTimeout(() => {
+                    document.body.classList.remove('printing-large-project');
+                }, 400);
+            }, 150);
+        }
+
+        // ============================================================
+        // 4. إدارة القوائم والتصدير والنسخ الاحتياطي
+        // ============================================================
         function openSettingsModal() {
             if (isLimitedUser()) {
-                showToast('غير مسموح بإدارة القوائم لهذا الحساب', 'error');
+                showToast('غير مسموح بتعديل القوائم لهذا الحساب', 'error');
                 return;
             }
             renderSettingsLists();
@@ -4695,27 +4689,37 @@
 
         function renderSettingsLists() {
             const worksContainer = document.getElementById('settingsWorksList');
-            worksContainer.innerHTML = workTypes.map((w, index) => `
-                <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
-                    <span class="font-bold text-slate-800 dark:text-slate-200 truncate">${escapeHTML(w)}</span>
+            worksContainer.innerHTML = workTypes.map((w, idx) => `
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    <span class="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">${escapeHTML(w)}</span>
                     <div class="flex items-center gap-1 shrink-0">
-                        <button onclick="renameWorkType(${index})" title="تعديل الاسم" class="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-600 hover:bg-amber-500 hover:text-white flex items-center justify-center transition cursor-pointer">
-                            <i class="fa-solid fa-pen text-[11px]"></i>
+                        <button onclick="renameWorkType(${idx})" class="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-600 hover:bg-amber-500 hover:text-white flex items-center justify-center text-xs cursor-pointer" title="تعديل الاسم">
+                            <i class="fa-solid fa-pen"></i>
                         </button>
-                        <button onclick="deleteWorkType(${index})" title="حذف" class="w-7 h-7 rounded-lg bg-red-500/15 text-red-500 hover:bg-red-500 hover:text-white flex items-center justify-center transition cursor-pointer">
-                            <i class="fa-solid fa-trash text-[11px]"></i>
+                        <button onclick="deleteWorkType(${idx})" class="w-7 h-7 rounded-lg bg-red-500/15 text-red-500 hover:bg-red-500 hover:text-white flex items-center justify-center text-xs cursor-pointer" title="حذف">
+                            <i class="fa-solid fa-trash"></i>
                         </button>
                     </div>
                 </div>
             `).join('');
 
             const managersContainer = document.getElementById('settingsManagersList');
-            managersContainer.innerHTML = savedManagers.map((m, index) => `
-                <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-bold">
+            managersContainer.innerHTML = savedManagers.map((m, idx) => `
+                <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/30 text-xs font-bold">
                     <span>${escapeHTML(m)}</span>
-                    <button onclick="deleteSavedManager(${index})" class="hover:text-red-500 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+                    <button onclick="deleteSavedManager(${idx})" class="hover:text-red-500 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
                 </span>
             `).join('');
+
+            const sendersContainer = document.getElementById('settingsSendersList');
+            if (sendersContainer) {
+                sendersContainer.innerHTML = savedSenders.map((s, idx) => `
+                    <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-bold">
+                        <span>${escapeHTML(s)}</span>
+                        <button onclick="deleteSavedSender(${idx})" class="hover:text-red-500 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+                    </span>
+                `).join('');
+            }
         }
 
         function addWorkTypeFromSettings() {
@@ -4727,7 +4731,7 @@
                 workTypes.push(val);
                 saveAllToStorage();
                 renderSettingsLists();
-                showToast(`تمت إضافة "${val}"`, 'success');
+                showToast('تمت إضافة نوع العمل بنجاح', 'success');
             }
             input.value = '';
         }
@@ -4759,11 +4763,11 @@
 
         function deleteWorkType(index) {
             if (isLimitedUser()) return;
-            const removed = workTypes[index];
+            const name = workTypes[index];
             workTypes.splice(index, 1);
             saveAllToStorage();
             renderSettingsLists();
-            showToast(`تم حذف "${removed}" من القائمة`, 'info');
+            showToast(`تم حذف "${name}" من القائمة`, 'info');
         }
 
         function addManagerFromSettings() {
@@ -4774,9 +4778,9 @@
             if (!savedManagers.includes(val)) {
                 savedManagers.push(val);
                 saveAllToStorage();
-                renderSettingsLists();
                 populateManagerFilter();
-                showToast(`تم حفظ اسم المسؤول "${val}"`, 'success');
+                renderSettingsLists();
+                showToast('تمت إضافة اسم مسؤول المشروع بنجاح', 'success');
             }
             input.value = '';
         }
@@ -4785,8 +4789,29 @@
             if (isLimitedUser()) return;
             savedManagers.splice(index, 1);
             saveAllToStorage();
-            renderSettingsLists();
             populateManagerFilter();
+            renderSettingsLists();
+        }
+
+        function addSenderFromSettings() {
+            if (isLimitedUser()) return;
+            const input = document.getElementById('settingsNewSenderInput');
+            const val = input.value.trim();
+            if (!val) return;
+            if (!savedSenders.includes(val)) {
+                savedSenders.push(val);
+                saveAllToStorage();
+                renderSettingsLists();
+                showToast('تمت إضافة اسم المرسل بنجاح', 'success');
+            }
+            input.value = '';
+        }
+
+        function deleteSavedSender(index) {
+            if (isLimitedUser()) return;
+            savedSenders.splice(index, 1);
+            saveAllToStorage();
+            renderSettingsLists();
         }
 
         function addLocationFromSettings() {
@@ -4797,13 +4822,12 @@
             if (!kuwaitAreas.includes(val)) {
                 kuwaitAreas.unshift(val);
                 saveAllToStorage();
-                showToast(`تمت إضافة منطقة "${val}" إلى مناطق الكويت`, 'success');
+                showToast(`تمت إضافة منطقة "${val}" بنجاح`, 'success');
             }
             input.value = '';
         }
 
         function toggleBackupMenu() {
-            if (isLimitedUser()) return;
             document.getElementById('backupMenu').classList.toggle('hidden');
         }
 
@@ -4816,53 +4840,43 @@
                 showToast('لا توجد مشاريع لتصديرها حالياً', 'warning');
                 return;
             }
-
-            const headers = [
-                'كود المشروع', 'الأولوية', 'اسم المشروع', 'الموقع', 'تفاصيل الموقع', 'نوع الأعمال',
-                'تسعير مفصل للبنود', 'المسؤولون', 'تاريخ التكليف', 'جهات التواصل', 'البريد الإلكتروني',
-                'تاريخ تقديم العرض', 'السعر الحالي (KWD)', 'الوضع', 'حالة العقد', 'رقم العقد', 'تاريخ العقد', 'الموقف التنفيذي', 'تاريخ المباشرة', 'الإنجاز التقديري', 'تفاصيل العقد والتنفيذ', 'سبب الإلغاء', 'أضافه', 'آخر تعديل بواسطة', 'ملاحظات'
-            ];
-
+            const headers = ['كود المشروع', 'مستعجل جداً', 'اسم المشروع', 'الموقع', 'تفاصيل الموقع', 'نوع الأعمال', 'تسعير منفصل للبنود', 'مسؤول المشروع', 'المرسل', 'تاريخ الاستلام', 'تاريخ التقديم', 'القيمة الحالية (KWD)', 'الوضع', 'مرحلة العقد', 'الموقف التنفيذي', 'تاريخ المباشرة', 'الإنجاز التقديري', 'تفاصيل العقد', 'سبب الإلغاء', 'أشخاص التواصل', 'البريد', 'المُسجِّل', 'آخر تعديل', 'ملاحظات'];
             const rows = projects.map(p => [
                 p.quotationCode,
-                p.isUrgent ? 'مستعجل جداً' : 'عادي',
+                p.isUrgent ? 'نعم' : 'لا',
                 p.projectName,
                 p.location,
                 p.locationDetails || '',
-                (p.workTypes || []).join(' | '),
-                p.isItemized && p.itemPrices ? Object.entries(p.itemPrices).map(([k, v]) => `${k}: ${formatKWD(v)}`).join(' | ') : 'سعر إجمالي',
-                (p.managers || []).join(' | '),
+                (p.workTypes || []).join(' + '),
+                p.isItemized ? Object.entries(p.itemPrices || {}).map(([k,v]) => `${k}: ${v}`).join(' | ') : 'إجمالي موحد',
+                (p.managers || []).join(' + '),
+                p.sender || '',
                 p.assignedDate || '',
-                (p.contacts || []).map(c => `${c.name}: ${c.phone}`).join(' | '),
-                p.email || '',
                 p.submissionDate || '',
-                p.currentAmount !== '' && p.currentAmount !== undefined ? formatKWD(p.currentAmount) : '',
+                p.currentAmount !== '' ? p.currentAmount : '',
                 p.status,
                 p.contractStage || '',
-                p.contractNumber || '',
-                p.contractDate || '',
                 p.executionStatus || '',
                 p.executionStartDate || '',
                 p.expectedCompletionDate || '',
                 p.contractDetails || '',
                 p.cancelReason || '',
+                (p.contacts || []).map(c => `${c.name} (${c.phone})`).join(' | '),
+                p.email || '',
                 p.createdBy || '',
                 p.updatedBy || '',
                 p.notes || ''
-            ]);
+            ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(','));
 
-            const csvContent = '\uFEFF' + [headers, ...rows]
-                .map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
-                .join('\n');
-
+            const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `AlRai_Engineering_Projects_${new Date().toISOString().slice(0,10)}.csv`;
+            a.download = `Alrai_Engineering_Projects_${new Date().toISOString().slice(0,10)}.csv`;
             a.click();
             URL.revokeObjectURL(url);
-            showToast('تم تصدير ملف Excel بنجاح', 'success');
+            showToast('تم تصدير ملف Excel (CSV) بنجاح', 'success');
         }
 
         function exportJSONBackup() {
@@ -4870,100 +4884,99 @@
                 showToast('غير مسموح بتصدير النسخة الاحتياطية لهذا الحساب', 'error');
                 return;
             }
-            const backupData = {
+            const backup = {
                 company: 'شركة الراي الهندسية لتشييد و تشطيب المباني',
                 exportedAt: new Date().toISOString(),
                 projects,
                 kuwaitAreas,
                 workTypes,
-                savedManagers
+                savedManagers,
+                savedSenders
             };
-            const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
+            const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `AlRai_Backup_${new Date().toISOString().slice(0,10)}.json`;
+            a.download = `Alrai_Backup_${new Date().toISOString().slice(0,10)}.json`;
             a.click();
             URL.revokeObjectURL(url);
-            showToast('تم تحميل النسخة الاحتياطية بنجاح', 'success');
+            showToast('تم تحميل النسخة الاحتياطية (JSON) بنجاح', 'success');
         }
 
         function importJSONBackup(event) {
             if (isLimitedUser()) {
-                showToast('غير مسموح باستعادة النسخة الاحتياطية لهذا الحساب', 'error');
+                showToast('غير مسموح باستعادة النسخ الاحتياطية لهذا الحساب', 'error');
                 return;
             }
             const file = event.target.files[0];
             if (!file) return;
-
             const reader = new FileReader();
-            reader.onload = async function(e) {
+            reader.onload = async (e) => {
                 try {
                     const data = JSON.parse(e.target.result);
-                    if (Array.isArray(data.projects)) projects = data.projects;
-                    if (Array.isArray(data.kuwaitAreas)) kuwaitAreas = data.kuwaitAreas;
-                    if (Array.isArray(data.workTypes)) workTypes = data.workTypes;
-                    if (Array.isArray(data.savedManagers)) savedManagers = data.savedManagers;
-
-                    saveAllToStorage();
-                    await logActivity('إضافة', `استعادة نسخة احتياطية كاملة (${projects.length} مشروع)`);
-                    populateYearFilter();
-                    populateManagerFilter();
-                    renderStatusFilterTabs();
-                    renderProjects();
-                    showToast('تمت استعادة البيانات ومزامنتها بنجاح!', 'success');
+                    if (Array.isArray(data.projects)) {
+                        projects = data.projects;
+                        if (Array.isArray(data.kuwaitAreas)) kuwaitAreas = data.kuwaitAreas;
+                        if (Array.isArray(data.workTypes)) workTypes = data.workTypes;
+                        if (Array.isArray(data.savedManagers)) savedManagers = data.savedManagers;
+                        if (Array.isArray(data.savedSenders)) savedSenders = data.savedSenders;
+                        saveAllToStorage();
+                        await logActivity('إضافة', `استعادة نسخة احتياطية تحتوي على ${projects.length} مشروع`);
+                        populateYearFilter();
+                        populateManagerFilter();
+                        renderStatusFilterTabs();
+                        renderProjects();
+                        showToast('تمت استعادة النسخة الاحتياطية بنجاح!', 'success');
+                    } else {
+                        showToast('ملف النسخة الاحتياطية غير صالح', 'error');
+                    }
                 } catch (err) {
-                    showToast('ملف النسخة الاحتياطية غير صالح', 'error');
+                    showToast('حدث خطأ أثناء قراءة الملف', 'error');
                 }
             };
             reader.readAsText(file);
-            event.target.value = '';
         }
 
+        // ============================================================
+        // 5. التهيئة الأولية والتحقق من الجلسة
+        // ============================================================
         document.addEventListener('click', (e) => {
-            const searchInput = document.getElementById('locationSearchInput');
-            const dropdown = document.getElementById('locationDropdownResults');
-            if (searchInput && dropdown && !searchInput.contains(e.target) && !dropdown.contains(e.target)) {
-                dropdown.classList.add('hidden');
+            const menu = document.getElementById('backupMenu');
+            if (menu && !menu.classList.contains('hidden') && !e.target.closest('#backupMenu') && !e.target.closest('button[onclick="toggleBackupMenu()"]')) {
+                menu.classList.add('hidden');
+            }
+
+            const locDropdown = document.getElementById('locationDropdownResults');
+            const locInput = document.getElementById('locationSearchInput');
+            if (locDropdown && !locDropdown.classList.contains('hidden') && e.target !== locInput && !locDropdown.contains(e.target)) {
+                locDropdown.classList.add('hidden');
             }
         });
 
-        window.addEventListener('afterprint', () => {
-            document.body.classList.remove('printing-large-project');
-        });
-
-        // ============================================================
-        // 5. التهيئة الفورية عند التحميل
-        // ============================================================
         document.addEventListener('DOMContentLoaded', async () => {
             initTheme();
-            setInterval(updateLiveClock, 1000);
             updateLiveClock();
+            setInterval(updateLiveClock, 1000);
 
-            const savedSessionRaw = sessionStorage.getItem(SESSION_STORAGE_KEY);
-            if (savedSessionRaw) {
-                try {
-                    const parsedSess = JSON.parse(savedSessionRaw);
-                    if (parsedSess && parsedSess.username && parsedSess.sessionToken) {
-                        currentUser = parsedSess;
+            try {
+                const savedSessionRaw = sessionStorage.getItem(SESSION_STORAGE_KEY);
+                if (savedSessionRaw) {
+                    const parsed = JSON.parse(savedSessionRaw);
+                    if (parsed && parsed.username && parsed.sessionToken) {
+                        currentUser = parsed;
                         isAuthenticated = true;
-                        applyRolePermissionsUI();
                         document.getElementById('adminAuthScreen').classList.add('hidden');
                         await activateMainSystem();
                         return;
                     }
-                } catch (e) {
-                    sessionStorage.removeItem(SESSION_STORAGE_KEY);
                 }
-            }
+            } catch (e) {}
 
-            isAuthenticated = false;
-            currentUser = null;
             document.getElementById('adminAuthScreen').classList.remove('hidden');
-            document.getElementById('largeProjectsApp').classList.add('hidden');
             setTimeout(() => {
-                document.getElementById('adminCodeInput')?.focus();
-            }, 100);
+                const codeInput = document.getElementById('adminCodeInput');
+                if (codeInput) codeInput.focus();
+            }, 150);
         });
     </script>
 </body>
