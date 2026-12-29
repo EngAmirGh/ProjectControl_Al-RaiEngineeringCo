@@ -1995,15 +1995,36 @@
         }
 
         function copyMarketingUpdateMessage() {
-            const list = projects.filter(p => p.status !== 'ملغي').sort(compareQuotationCodeDesc).slice(0, 25);
+            const list = getPrintFilteredList();
+            const managerVal = document.getElementById('printManagerSelect')?.value || 'ALL';
+            const periodLabel = currentPrintPeriod === 'WEEKLY' ? 'آخر 7 أيام (أسبوعي)' : (currentPrintPeriod === 'MONTHLY' ? 'آخر 30 يوم (شهري)' : 'كل المشاريع');
+            const filterLabelsMap = {
+                'ALL': 'الكل',
+                'DEADLINE_DUE': 'قرب موعد التسليم',
+                'SUPER_URGENT': 'مستعجل جداً',
+                'URGENT': 'مطلوب تسعيره',
+                'تم تقديم العرض': 'تم تقديم العرض',
+                'تحديث عرض السعر': 'تحديث عرض السعر',
+                'مرسي': 'مرسي',
+                'منجز / مكتمل': 'منجز / مكتمل',
+                'ملغي': 'Cancelled'
+            };
+            const statusLabel = filterLabelsMap[currentPrintFilter] || currentPrintFilter;
+            const managerLabel = managerVal === 'ALL' ? 'جميع مسؤولي المشاريع' : managerVal;
+
             const lines = [
                 'مرحباً قسم التسويق،',
-                'مرفق لكم كشف المشاريع الأسبوعي لمتابعة وإفادتنا بآخر التحديثات (بدون أرقام تواصل):',
+                `مرفق لكم كشف المشاريع (${periodLabel} | ${managerLabel} | الحالة: ${statusLabel}) لمتابعة وإفادتنا بآخر التحديثات (بدون أرقام تواصل):`,
+                `إجمالي المشاريع في الكشف: ${list.length}`,
                 '----------------------------------------'
             ];
-            list.forEach((p, idx) => {
-                lines.push(`${idx + 1}. [${p.quotationCode}] ${p.projectName} — ${p.location || '-'} (${p.status})`);
-            });
+            if (list.length === 0) {
+                lines.push('لا توجد مشاريع مطابقة للاختيارات الحالية.');
+            } else {
+                list.forEach((p, idx) => {
+                    lines.push(`${idx + 1}. [${p.quotationCode}] ${p.projectName} — ${p.location || '-'} (${p.status})`);
+                });
+            }
             lines.push('----------------------------------------');
             lines.push('شكراً لتعاونكم — شركة الراي الهندسية');
 
@@ -2012,7 +2033,7 @@
             saveWeeklyMarketingReminderState(state);
             updateWeeklyMarketingReminderBanner();
 
-            copyPathToClipboard(lines.join('\n'), 'تم نسخ رسالة التحديث الأسبوعي لقسم التسويق');
+            copyPathToClipboard(lines.join('\n'), `تم نسخ رسالة التسويق (${list.length} مشروع — ${periodLabel})`);
         }
 
         async function recordLimitedSessionEntry(employeeFormattedName) {
@@ -5162,6 +5183,8 @@
                 { key: 'DEADLINE_DUE', label: 'قرب موعد التسليم' },
                 { key: 'SUPER_URGENT', label: 'مستعجل جداً' },
                 { key: 'URGENT', label: 'مطلوب تسعيره' },
+                { key: 'تم تقديم العرض', label: 'تم تقديم العرض' },
+                { key: 'تحديث عرض السعر', label: 'تحديث عرض السعر' },
                 { key: 'مرسي', label: 'مرسي' },
                 { key: 'منجز / مكتمل', label: 'منجز / مكتمل' },
                 { key: 'ملغي', label: 'Cancelled' }
