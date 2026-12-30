@@ -939,7 +939,7 @@
                                     <div>
                                         <div class="font-extrabold text-sm text-amber-900 dark:text-amber-200">إعدادات تسعير أعمال الحفر وخلع الأسفلت (مواقع متعددة)</div>
                                         <p class="text-[11px] opacity-90 mt-0.5 leading-relaxed">
-                                            اختر <strong>حاسبة المساحة × سعر المتر</strong> لإضافة أكثر من منطقة حفر مع حساب المبلغ والتكلفة والفايدة (الربح) تلقائياً.
+                                            اختر <strong>حاسبة المساحة × سعر المتر</strong> لتسجيل السعر والمساحة لكل منطقة حفر وحساب <strong>إجمالي ما تم أخذه من الشركة</strong> تلقائياً.
                                         </p>
                                     </div>
                                 </div>
@@ -971,22 +971,13 @@
 
                                 <div id="excavationSitesContainer" class="space-y-2.5"></div>
 
-                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 border-t border-amber-500/25">
-                                    <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-center">
-                                        <span class="block text-[10px] font-bold text-amber-800 dark:text-amber-300">إجمالي الفلوس (الإيراد)</span>
-                                        <span id="excavationCalcTotalDisplay" class="num-en font-black text-xs text-slate-900 dark:text-white">0.000 KWD</span>
-                                    </div>
-                                    <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-center">
-                                        <span class="block text-[10px] font-bold text-slate-500 dark:text-slate-400">إجمالي التكلفة</span>
-                                        <span id="excavationCalcCostDisplay" class="num-en font-black text-xs text-slate-900 dark:text-white">0.000 KWD</span>
-                                    </div>
-                                    <div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-center">
-                                        <span class="block text-[10px] font-bold text-emerald-800 dark:text-emerald-300">الفايدة / صافي الربح</span>
-                                        <span id="excavationCalcProfitDisplay" class="num-en font-black text-xs text-emerald-700 dark:text-emerald-300">+0.000 KWD</span>
-                                    </div>
-                                    <div class="p-2.5 rounded-xl bg-sky-500/10 border border-sky-500/30 text-center">
-                                        <span class="block text-[10px] font-bold text-sky-800 dark:text-sky-300">نسبة الفايدة (%)</span>
-                                        <span id="excavationCalcMarginDisplay" class="num-en font-black text-xs text-sky-700 dark:text-sky-300">0.0%</span>
+                                <div class="pt-2 border-t border-amber-500/25">
+                                    <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between flex-wrap gap-2">
+                                        <span class="text-xs font-extrabold text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
+                                            <i class="fa-solid fa-coins"></i>
+                                            <span>إجمالي المبلغ (تم الأخذ من الشركة)</span>
+                                        </span>
+                                        <span id="excavationCalcTotalDisplay" class="num-en font-black text-base text-slate-900 dark:text-white">0.000 KWD</span>
                                     </div>
                                 </div>
                             </div>
@@ -2691,46 +2682,11 @@
                             ${itemsHtml}
                         </div>
 
-                        <!-- جدول المصاريف التفصيلي (حفارة / تراكتور / نساف...) -->
-                        <div class="p-2.5 rounded-lg bg-slate-100/90 dark:bg-slate-900/70 border border-slate-300 dark:border-slate-700 space-y-2">
-                            <div class="flex items-center justify-between flex-wrap gap-1">
-                                <span class="text-[11px] font-extrabold text-slate-700 dark:text-slate-200 flex items-center gap-1">
-                                    <i class="fa-solid fa-truck-monster text-sky-500"></i>
-                                    <span>المصاريف (العدد × الأيام/الوحدات × سعر اليوم):</span>
-                                </span>
-                                <button type="button" onclick="addExcavationExpenseRow(${idx})" class="px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-600 text-sky-700 dark:text-sky-300 hover:text-white text-[11px] font-extrabold flex items-center gap-1 cursor-pointer">
-                                    <i class="fa-solid fa-plus text-[10px]"></i>
-                                    <span>إضافة بند مصروف</span>
-                                </button>
-                            </div>
-                            <div class="hidden sm:grid sm:grid-cols-12 gap-2 text-[10px] font-bold text-slate-500 dark:text-slate-400 px-1">
-                                <div class="sm:col-span-4">البند</div>
-                                <div class="sm:col-span-2">العدد</div>
-                                <div class="sm:col-span-2">الأيام / الوحدات</div>
-                                <div class="sm:col-span-2">سعر اليوم</div>
-                                <div class="sm:col-span-1 text-center">الإجمالي</div>
-                                <div class="sm:col-span-1"></div>
-                            </div>
-                            <div class="space-y-1.5">${expensesHtml}</div>
-                        </div>
-
-                        <!-- ملخص الموقع الواحد -->
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
-                            <div class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-amber-500/30 text-center">
-                                <span class="block text-[10px] font-bold text-slate-500 dark:text-slate-400">إجمالي إيراد الموقع</span>
+                        <!-- ملخص الموقع الواحد (كم تم الأخذ من الشركة) -->
+                        <div class="pt-1">
+                            <div class="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-amber-500/30 flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-bold text-amber-800 dark:text-amber-300">إجمالي الموقع (تم الأخذ من الشركة):</span>
                                 <span id="excSiteRev_${idx}" class="num-en font-black text-xs text-slate-900 dark:text-white">${formatKWD(m.revenue)} KWD</span>
-                            </div>
-                            <div class="p-2 rounded-lg bg-orange-500/15 border border-orange-500/30 text-center">
-                                <span class="block text-[10px] font-bold text-orange-800 dark:text-orange-300">إجمالي المصاريف</span>
-                                <span id="excSiteExp_${idx}" class="num-en font-black text-xs text-orange-900 dark:text-orange-200">${formatKWD(m.totalCost)} KWD</span>
-                            </div>
-                            <div class="p-2 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-center">
-                                <span class="block text-[10px] font-bold text-emerald-800 dark:text-emerald-300">صافي الربح</span>
-                                <span id="excSiteProf_${idx}" class="num-en font-black text-xs ${m.profit >= 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'}">${m.profit >= 0 ? '+' : ''}${formatKWD(m.profit)} KWD</span>
-                            </div>
-                            <div class="p-2 rounded-lg bg-sky-500/15 border border-sky-500/30 text-center">
-                                <span class="block text-[10px] font-bold text-sky-800 dark:text-sky-300">النسبة الربحية</span>
-                                <span id="excSitePct_${idx}" class="num-en font-black text-xs text-sky-700 dark:text-sky-300">${m.marginPct >= 0 ? '+' : ''}${m.marginPct.toFixed(2)}%</span>
                             </div>
                         </div>
 
@@ -4966,7 +4922,7 @@
                         const rev = a * pr;
                         return `
                             <tr class="border-b border-slate-200 text-xs">
-                                <td class="py-1.5 px-2 font-bold text-slate-900">الإيراد - ${escapeHTML(it.subType || '')}</td>
+                                <td class="py-1.5 px-2 font-bold text-slate-900">${escapeHTML(it.subType || '')}</td>
                                 <td class="py-1.5 px-2 text-center num-en font-bold text-blue-700">${a.toLocaleString('en-US')} ${escapeHTML(it.unit || 'م³')}</td>
                                 <td class="py-1.5 px-2 text-center num-en font-bold text-blue-700">${showPrices ? formatKWD(pr) : '*****'}</td>
                                 <td class="py-1.5 px-2 text-center num-en font-black text-slate-900">${showPrices ? formatKWD(rev) : '*****'}</td>
@@ -4993,7 +4949,7 @@
                     return `
                         <div class="print-card-box rounded-xl border border-slate-300 overflow-hidden bg-white space-y-0">
                             <div class="bg-[#1b4965] text-white text-center py-2 px-3 font-extrabold text-sm">
-                                حساب تكلفة أعمال الحفر ${s.area ? `— ${escapeHTML(s.area)}` : `#${i + 1}`}
+                                تفاصيل أعمال الحفر ${s.area ? `— ${escapeHTML(s.area)}` : `#${i + 1}`}
                             </div>
                             <table class="w-full border-collapse">
                                 <thead>
@@ -5007,34 +4963,10 @@
                                 <tbody>${itemsRows}</tbody>
                             </table>
 
-                            ${expRows ? `
-                            <div class="bg-[#1b4965] text-white text-center py-1.5 px-3 font-extrabold text-xs">المصاريف</div>
-                            <table class="w-full border-collapse">
-                                <thead>
-                                    <tr class="bg-[#e0eaf5] text-slate-800 text-xs font-extrabold border-b border-slate-300">
-                                        <th class="py-1.5 px-2 text-right">البند</th>
-                                        <th class="py-1.5 px-2 text-center">العدد</th>
-                                        <th class="py-1.5 px-2 text-center">الأيام / الوحدات</th>
-                                        <th class="py-1.5 px-2 text-center">سعر اليوم</th>
-                                        <th class="py-1.5 px-2 text-center">الإجمالي</th>
-                                    </tr>
-                                </thead>
-                                <tbody>${expRows}</tbody>
-                            </table>
-                            ` : ''}
-
                             <table class="w-full border-collapse text-xs font-black">
-                                <tr class="bg-[#f4b084] text-slate-900 border-t border-slate-300">
-                                    <td class="py-1.5 px-3 text-center w-3/4">إجمالي المصاريف</td>
-                                    <td class="py-1.5 px-3 text-center num-en w-1/4">${showPrices ? formatKWD(m.totalCost) : '*****'}</td>
-                                </tr>
-                                <tr class="bg-[#ffff00] text-slate-900 border-t border-slate-300">
-                                    <td class="py-1.5 px-3 text-center">صافي الربح</td>
-                                    <td class="py-1.5 px-3 text-center num-en">${showPrices ? formatKWD(m.profit) : '*****'}</td>
-                                </tr>
                                 <tr class="bg-[#d9eaf7] text-slate-900 border-t border-slate-300">
-                                    <td class="py-1.5 px-3 text-center">النسبة الربحية</td>
-                                    <td class="py-1.5 px-3 text-center num-en">${showPrices ? `${m.marginPct.toFixed(2)}%` : '*****'}</td>
+                                    <td class="py-2 px-3 text-center w-3/4">الإجمالي (تم الأخذ من الشركة)</td>
+                                    <td class="py-2 px-3 text-center num-en w-1/4">${showPrices ? `${formatKWD(m.revenue)} KWD` : '*****'}</td>
                                 </tr>
                             </table>
                             ${s.note ? `<div class="p-2.5 text-xs font-bold text-slate-800 border-t border-slate-300 bg-slate-50">ملاحظة: ${maskNumbersInTextForPrint(s.note)}</div>` : ''}
